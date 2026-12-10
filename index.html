@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4f91">
+<title>사주첩경 사자성어 27 (모바일)</title>
+<meta name="claude:search" content="휴대폰용 사주명리 사자성어 27개 학습 페이지입니다. 도장 모양 목록에서 하나를 누르면 전체 화면으로 한자 풀이, 생활 속 쉬운 풀이, 생활 비유, 네 글자 획순 애니메이션과 단계 그림이 나오고, 좌우로 넘겨 다음 사자성어를 봅니다. 아래 탭에서 퀴즈를 풉니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap">
+<style>
+/* VOICE: 따뜻한 선생님 말투, 중장년 학습자를 위한 큰 글씨
+   IDEA: 손바닥 안의 인보(印譜): 목록에서 도장을 누르면 한 장짜리 풀이 화면이 펼쳐진다
+   LAYOUT: 위 고정 바(제목·검색·묶음), 가운데 도장 3열, 아래 고정 탭(사전·퀴즈); 풀이는 전체 화면, 좌우로 넘김 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d21,#eceae5);--soft:light-dark(#5c6068,#a7abb2);--line:light-dark(#e3e1dc,#2c3036);--panel:light-dark(#f5f4f0,#1b1e23);
+--c1:light-dark(#1d4f91,#78a8ee);--c2:light-dark(#a87414,#e0b050);--c3:light-dark(#2f7a45,#6cc287);--c4:light-dark(#c8361d,#ff7a5c);--c5:light-dark(#5a6270,#aab3c0);
+--sb:env(safe-area-inset-bottom,0px);--nav:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--nav) + var(--sb))}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.2;margin:0}
+
+/* 위 고정 바 */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px}
+.bar h1{font-size:21px}
+.bar h1 small{font-family:"Noto Sans KR",sans-serif;font-weight:500;font-size:13px;color:var(--soft);margin-left:6px}
+input[type=search]{display:block;width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;margin-top:8px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink)}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -14px 0;padding:0 14px}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:15px;min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.chip:disabled{opacity:.4}
+
+/* 목록 */
+main{padding:6px 14px 20px}
+.intro{font-size:15px;color:var(--soft);margin:8px 0 4px}
+.ch{margin-top:16px}
+.ch h3{font-size:15px;font-weight:700;color:var(--soft);margin:0 0 8px}
+.ch h3 b{display:block;color:var(--cc);font-size:17px}
+.seals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seal{position:relative;color:var(--cc);background:color-mix(in srgb,var(--cc) 7%,var(--bg));border:2px solid var(--cc);border-radius:10px;padding:10px 4px 8px;cursor:pointer;text-align:center}
+.seal:active{background:color-mix(in srgb,var(--cc) 20%,var(--bg))}
+.seal .h{display:grid;grid-template-columns:1fr 1fr;font-family:"Noto Serif KR",serif;font-weight:900;font-size:24px;line-height:1.15;width:56px;margin:0 auto}
+.seal .k{display:block;font-size:14px;font-weight:700;margin-top:4px;color:var(--ink)}
+.seal.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 35%,transparent)}
+.seal .star{position:absolute;top:3px;right:6px;font-size:11px}
+.empty{color:var(--soft);padding:20px 0}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:26px;padding-top:12px}
+
+/* 풀이 전체 화면 */
+.det{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
+.det.on{transform:none;visibility:visible}
+.dbar{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+.dbar .back{border:0;background:none;min-height:44px;padding:0 10px;font-size:16px;font-weight:700;cursor:pointer}
+.dbar .pos{margin-left:auto;font-size:14px;color:var(--soft);padding-right:8px}
+.dsc{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.top{background:var(--cc);color:#fff;padding:20px 18px}
+.top .big{font-family:"Noto Serif KR",serif;font-weight:900;font-size:52px;line-height:1;letter-spacing:.05em}
+.top small{display:block;font-size:14px;opacity:.9;margin-top:10px}
+.top strong{display:block;font-size:24px}
+.body{padding:16px 18px 24px}
+dl{margin:0;display:grid;gap:16px}
+dt{font-size:14px;font-weight:700;color:var(--cc)}
+dd{margin:2px 0 0}
+.chars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chars span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel);font-size:15px}
+.chars b{font-family:"Noto Serif KR",serif;font-size:22px;margin-right:6px}
+.msg{font-family:"Noto Serif KR",serif;font-weight:600;font-size:20px;line-height:1.5}
+.tag{display:inline-block;font-size:13px;border-radius:99px;padding:1px 10px;border:1px solid var(--line);background:var(--panel);margin:0 4px 4px 0}
+.dnav{display:flex;gap:8px;padding:8px 12px calc(8px + var(--sb));border-top:1px solid var(--line);background:var(--bg)}
+.dnav .chip{flex:1;min-height:48px;font-size:16px}
+.swipe{font-size:13px;color:var(--soft);text-align:center;margin:0 0 4px}
+
+/* 획순 */
+.trace{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
+.trace h4{font-size:15px;font-weight:700;color:var(--cc);margin:0 0 4px}
+.trace p{font-size:15px;color:var(--soft);margin:0 0 10px}
+.tboxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tcell{text-align:center}
+.tcell small{display:block;font-size:12px;font-weight:700;margin-top:3px}
+.tbox{display:block;width:100%;padding:0;cursor:pointer;aspect-ratio:1;border:2px solid var(--cc);border-radius:6px;background:var(--bg);
+background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:100% 1px,1px 100%;background-position:center;background-repeat:no-repeat}
+.tbox svg{display:block;width:100%;height:100%}
+.tread{text-align:center;font-size:15px;font-weight:700;margin:8px 0 0}
+.tctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tctl .chip{min-height:48px}
+.sgroup{margin-top:14px}
+.sgroup h5{font-size:14px;font-weight:700;margin:0 0 6px}
+.sgroup h5 b{font-family:"Noto Serif KR",serif;font-size:20px;color:var(--cc)}
+.steps{display:flex;flex-wrap:wrap;gap:5px}
+.step{width:calc((100% - 25px)/6);text-align:center;font-size:11px;color:var(--soft)}
+.step svg{display:block;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.s-bg{fill:var(--line)}.s-on{fill:var(--ink)}.s-new{fill:var(--cc)}
+.terr{color:var(--c4);font-size:15px}
+
+/* 퀴즈 */
+#vquiz{display:none;padding:16px 14px 24px}
+body.quiz #vquiz{display:block}body.quiz #vdict{display:none}
+#vquiz h2{font-size:24px;margin-bottom:4px}
+#vquiz .intro{margin-bottom:14px}
+.qmean{font-size:19px;font-weight:500;margin:0 0 14px;padding:14px;border-radius:12px;background:var(--panel)}
+.opts{display:grid;gap:8px}
+.opt{min-height:58px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left}
+.opt b{font-family:"Noto Serif KR",serif;font-size:22px;margin-right:10px}
+.opt.ok{border-color:var(--c3);background:color-mix(in srgb,var(--c3) 12%,var(--bg))}
+.opt.no{border-color:var(--c4);background:color-mix(in srgb,var(--c4) 10%,var(--bg))}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.qfoot .chip{min-height:48px;padding:4px 22px}
+.score{font-size:15px;color:var(--soft)}
+
+/* 아래 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+.tabs button{border:0;background:none;height:var(--nav);font-size:16px;font-weight:700;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--c1);box-shadow:inset 0 3px 0 var(--c1)}
+
+@media(min-width:600px){.seals{grid-template-columns:repeat(4,minmax(0,1fr))}main,#vquiz,.body{max-width:640px;margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){.det{transition:none}}
+
+/* 인쇄용 연습지 */
+#sheet{display:none}
+@media print{
+:root{color-scheme:light}
+body{padding:0}
+body>*:not(#sheet){display:none!important}
+#sheet{display:block;color:#000;font-size:13px}
+#sheet h1{font-size:26px;margin:0 0 4px}
+#sheet .sub{margin:0 0 14px;color:#444}
+.pch{break-inside:avoid;margin-bottom:16px;border-top:1px solid #999;padding-top:8px}
+.pch h2{font-size:18px;margin:0 0 6px}
+.pch h2 small{font-family:"Noto Sans KR",sans-serif;font-weight:400;font-size:13px;margin-left:8px}
+.psteps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.psteps div{width:44px;text-align:center;font-size:10px}
+.psteps svg{display:block;width:44px;height:44px;border:1px solid #bbb}
+.psteps .s-bg{fill:#e4e4e4}.psteps .s-on{fill:#000}.psteps .s-new{fill:#c8361d}
+.prow{display:flex;flex-wrap:wrap}
+.pbox{width:62px;height:62px;border:1px solid #888;margin:0 -1px -1px 0;display:grid;place-items:center;font-family:"Noto Serif KR",serif;font-size:46px;line-height:1;color:#d0d0d0;
+background-image:linear-gradient(#ddd,#ddd),linear-gradient(#ddd,#ddd);background-size:100% 1px,1px 100%;background-position:center;background-repeat:no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="vdict">
+<header class="bar">
+<h1>명리 사자성어 27<small>사주첩경으로 공부하기</small></h1>
+<input type="search" id="q" placeholder="한글·한자·뜻 검색" aria-label="사자성어 검색">
+<div class="row" role="group" aria-label="묶음별 보기" id="chf"></div>
+<div class="row" role="group" aria-label="십신·주제별 보기" id="tgf"></div>
+</header>
+<main>
+<p class="intro">도장을 누르면 풀이와 네 글자 획순이 나옵니다. 풀이 화면에서는 좌우로 밀어 다음 사자성어로 넘어갑니다.</p>
+<div id="list"></div>
+<div class="note">
+<p>『사주첩경』은 사자성어마다 한 꼭지를 두는 책이 아니어서, 여기 실린 27개는 책의 목차를 옮긴 것이 아닙니다. 명리학에서 두루 쓰는 네 글자 용어 가운데 이석영 선생이 강조한 용신 잡는 다섯 가지 방법(억부·조후·병약·통관·전왕)과 자주 나오는 십신 조합을 골랐습니다. 뜻은 일반적인 명리학 풀이를 생활 말로 옮긴 것이므로, 강의에 쓰실 때는 책의 해당 대목을 함께 확인해 주세요.</p>
+<p>‘오행이 넘칠 때’ 다섯 구절은 고전의 반생(反生) 구절에서 왔으며, 책에 따라 수다목표(水多木漂)처럼 글자가 조금 다르게 쓰이기도 합니다. ★ 표시 네 개는 「명리 사자성어 30」에도 나옵니다. 획순은 공개 자료(Hanzi Writer, Make Me a Hanzi)를 인터넷으로 불러와 보여 주며, 중국 기준이라 우리나라 교과서 획순과 몇몇 글자에서 다를 수 있습니다.</p>
+</div>
+</main>
+</div>
+
+<section id="vquiz" aria-label="퀴즈">
+<h2>뜻 보고 고르기</h2>
+<p class="intro">풀이를 읽고 네 개 중 맞는 사자성어를 고르세요. 틀리면 정답이 초록색으로 표시됩니다.</p>
+<p class="qmean" id="qm"></p>
+<div class="opts" id="qo"></div>
+<div class="qfoot"><span class="score" id="qs">0문제 중 0개 맞음</span><button class="chip" id="qn">다음 문제</button></div>
+</section>
+
+<section class="det" id="det" aria-label="사자성어 풀이" aria-hidden="true">
+<div class="dbar"><button class="back" id="back">← 목록</button><span class="pos" id="pos"></span></div>
+<div class="dsc" id="dsc"></div>
+<div class="dnav"><button class="chip" id="pv">← 이전</button><button class="chip" id="nx">다음 →</button></div>
+</section>
+
+<nav class="tabs" aria-label="보기 바꾸기"><button id="t1" aria-pressed="true">📖 사전</button><button id="t2" aria-pressed="false">✏️ 퀴즈</button></nav>
+<section id="sheet" aria-hidden="true"></section>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+<script>
+{
+const CH=[
+{n:1,t:"용신 잡는 다섯 가지 방법",s:"사주를 고치는 처방전",c:"--c1"},
+{n:2,t:"오행이 넘칠 때",s:"도움도 지나치면 해가 된다",c:"--c2"},
+{n:3,t:"서로 살려 주는 짝",s:"좋은 흐름",c:"--c3"},
+{n:4,t:"서로 부딪히는 짝",s:"막히는 흐름",c:"--c4"},
+{n:5,t:"특별한 사주",s:"내가 아주 약할 때",c:"--c5"}];
+const R={抑:"누를 억",扶:"도울 부",用:"쓸 용",神:"귀신 신",調:"고를 조",候:"기후 후",病:"병 병",藥:"약 약",通:"통할 통",關:"빗장 관",專:"오로지 전",旺:"왕성할 왕",木:"나무 목",多:"많을 다",火:"불 화",熄:"꺼질 식",土:"흙 토",焦:"탈 초",金:"쇠 금",埋:"묻을 매",水:"물 수",濁:"흐릴 탁",浮:"뜰 부",食:"먹을 식",生:"날 생",財:"재물 재",傷:"상할 상",官:"벼슬 관",印:"도장 인",相:"서로 상",殺:"죽일 살",制:"누를 제",佩:"찰 패",羊:"양 양",刃:"칼날 인",合:"합할 합",滋:"불릴 자",弱:"약할 약",見:"볼 견",梟:"올빼미 효",奪:"빼앗을 탈",群:"무리 군",劫:"겁탈할 겁",爭:"다툴 쟁",貪:"탐할 탐",壞:"무너뜨릴 괴",身:"몸 신",混:"섞일 혼",雜:"섞일 잡",忘:"잊을 망",棄:"버릴 기",命:"목숨 명",從:"따를 종"};
+const D=[
+{k:"억부용신",h:"抑扶用神",c:1,l:"누를 것은 누르고 도울 것은 돕는 용신",x:"힘이 넘치는 사람에게는 힘을 쓸 곳(일·재물·책임)을 주고, 힘이 모자란 사람에게는 도와줄 사람과 쉴 곳을 줍니다. 내 사주가 기운이 센지 약한지 먼저 살피고, 모자란 쪽을 채우는 것이 가장 기본입니다.",e:"기울어진 저울을 수평으로 맞추는 일",g:["용신"]},
+{k:"조후용신",h:"調候用神",c:1,l:"기후를 고르게 맞추는 용신",x:"추운 겨울에 태어난 사주는 따뜻한 기운(불)이 반갑고, 무더운 여름에 태어난 사주는 시원한 기운(물)이 반갑습니다. 방 온도가 맞아야 일이 손에 잡히듯, 사주도 온도와 습도부터 맞춥니다.",e:"겨울엔 난로, 여름엔 시원한 물",g:["용신","조후"]},
+{k:"병약용신",h:"病藥用神",c:1,l:"병이 있으면 약을 쓰는 용신",x:"살다 보면 늘 말썽을 부리는 한 가지가 있습니다. 그것이 ‘병’이고, 그 말썽을 잠재우는 것이 ‘약’입니다. 병이 있어도 맞는 약이 있으면, 고비를 넘기며 오히려 단단해진 사람으로 봅니다.",e:"아픈 곳을 찾아 맞는 약을 처방하는 일",g:["용신"]},
+{k:"통관용신",h:"通關用神",c:1,l:"막힌 관문을 통하게 하는 용신",x:"두 사람이 팽팽히 맞서면 누가 이겨도 상처가 남습니다. 둘 다 아는 사람이 가운데서 말을 이어 주면 풀리지요. 사주에서도 싸우는 두 기운 사이에 다리가 되는 기운(쇠와 나무 사이의 물처럼)을 씁니다.",e:"다투는 두 사람 사이에 선 중재자",g:["용신","오행"]},
+{k:"전왕용신",h:"專旺用神",c:1,l:"한 기운이 오로지 왕성하면 그것을 따르는 용신",x:"기운이 한쪽으로 크게 쏠린 사주는 억지로 반대로 돌리면 탈이 납니다. 그 흐름에 맞춰 한 길을 파는 편이 낫습니다. 한 분야에 몰두해 크게 되는 사람과 닮았습니다.",e:"큰 물살에는 맞서지 말고 올라타기",g:["용신"]},
+{k:"목다화식",h:"木多火熄",c:2,l:"나무가 많으면 불이 꺼진다",x:"좋은 것도 너무 많으면 숨이 막힙니다. 챙겨 주는 사람, 도와주는 손길이 지나치면 오히려 내 의욕의 불씨가 꺼집니다. 더 받기보다 덜어 내야 할 때입니다.",e:"아궁이에 장작을 너무 쑤셔 넣으면 불이 죽는다",g:["오행","인성"]},
+{k:"화다토초",h:"火多土焦",c:2,l:"불이 많으면 흙이 탄다",x:"응원과 열정이 지나치면 사람이 바싹 마릅니다. 너무 몰아붙이면 지치고 메마르니, 물처럼 식혀 주는 휴식과 여유가 필요하다는 뜻입니다.",e:"너무 센 불에 구운 그릇은 갈라진다",g:["오행","인성","조후"]},
+{k:"토다금매",h:"土多金埋",c:2,l:"흙이 많으면 쇠가 묻힌다",x:"부모나 주변이 너무 감싸고 다 해 주면 재능이 드러날 틈이 없습니다. 흙을 조금 걷어 내야 쇠가 빛나듯, 스스로 해 볼 자리를 주어야 합니다.",e:"과잉보호 속에서 재능이 묻히는 자녀",g:["오행","인성"]},
+{k:"금다수탁",h:"金多水濁",c:2,l:"쇠가 많으면 물이 흐려진다",x:"생각과 정보가 너무 많으면 머리가 맑지 않습니다. 가짓수를 줄이고 꼭 필요한 것만 남겨야 판단이 맑아진다는 뜻입니다.",e:"돌과 쇳가루가 너무 많은 샘물은 흐리다",g:["오행","인성"]},
+{k:"수다목부",h:"水多木浮",c:2,l:"물이 많으면 나무가 뜬다",x:"도움이 넘치면 오히려 뿌리를 못 내리고 떠다닙니다. 이사·이직이 잦거나 마음 붙일 곳이 없는 모습과 닮았습니다. 흙처럼 붙잡아 줄 터전과 규칙이 필요합니다. 수다목표(水多木漂)라고도 씁니다.",e:"홍수에 뿌리째 떠내려가는 나무",g:["오행","인성"]},
+{k:"식신생재",h:"食神生財",c:3,l:"식신이 재물을 낳는다",x:"내가 잘하는 일을 꾸준히 하다 보니 돈이 따라오는 모습입니다. 요란하지 않아도 성실한 솜씨가 살림을 넉넉하게 합니다. 몸과 마음이 튼튼해야 이 흐름을 오래 탑니다.",e:"손맛 좋은 사람이 식당을 열어 자리 잡는다",g:["식상","재성"]},
+{k:"상관생재",h:"傷官生財",c:3,l:"상관이 재물을 낳는다",x:"말솜씨, 아이디어, 끼가 돈벌이로 이어지는 모습입니다. 톡 쏘는 재주도 장사와 사업으로 풀리면 둥글어집니다. 영업·기획·장사에 잘 어울립니다.",e:"아이디어와 입담으로 사업을 키운다",g:["식상","재성"]},
+{k:"관인상생",h:"官印相生",c:3,l:"관과 인이 서로 살린다",x:"직장에서 인정받고, 그 덕에 공부하고 자격을 갖출 기회가 생기고, 실력이 쌓이니 또 인정받는 좋은 순환입니다. 공무원·교사처럼 조직과 배움이 함께 가는 길에서 빛납니다.",e:"직장에서 인정받고, 그 덕에 자격과 실력도 쌓인다",g:["관성","인성"]},
+{k:"살인상생",h:"殺印相生",c:3,l:"칠살과 인성이 서로 살린다",x:"몰아붙이는 상사, 힘든 시험, 큰 위기를 공부와 인내로 받아 내면 오히려 실력과 권위가 됩니다. 고생이 그대로 내 것이 되는 사람입니다.",e:"혹독한 훈련이 나를 키우는 스승이 된다",g:["관성","인성"]},
+{k:"식신제살",h:"食神制殺",c:3,l:"식신이 칠살을 누른다",x:"나를 괴롭히는 사람이나 골치 아픈 문제를 실력과 재치로 다스리는 모습입니다. 다만 너무 세게 누르면 탈이 나니(‘제살태과’), 알맞게 다루는 것이 중요합니다.",e:"까다로운 상대를 실력과 재치로 다룬다",g:["식상","관성"]},
+{k:"상관패인",h:"傷官佩印",c:3,l:"상관이 인수를 찬다",x:"재주는 뛰어난데 말이 날카로운 사람이 공부와 예의를 갖추면 큰 인물이 됩니다. 끼에 품격이 더해진 모습입니다.",e:"재주꾼이 공부와 예절을 갖추면 큰 인물이 된다",g:["식상","인성"]},
+{k:"양인합살",h:"羊刃合殺",c:3,l:"양인과 칠살이 합한다",x:"성격 세고 추진력 강한 사람이 센 자리(군인·경찰·법조·현장 책임자)를 맡으면, 그 힘이 질서를 지키는 데 쓰입니다. 센 기운끼리 손잡고 큰일을 합니다.",e:"센 사람과 센 자리가 만나 질서를 지킨다",g:["비겁","관성","합"]},
+{k:"재자약살",h:"財滋弱殺",c:3,l:"재성이 약한 칠살을 북돋는다",x:"나는 힘이 넘치는데 맡은 자리와 책임이 너무 작아 힘이 남는 모습입니다. 돈과 자원을 들여 그 자리를 키우면 내 힘을 제대로 쓸 수 있습니다.",e:"돈을 들여 약한 조직을 제대로 세운다",g:["재성","관성"]},
+{k:"상관견관",h:"傷官見官",c:4,l:"상관이 정관을 본다",x:"바른말, 튀는 말이 윗사람이나 규칙과 부딪히는 모습입니다. 직장 갈등이나 구설, 여성 사주에서는 남편과의 다툼으로 보기도 합니다. 한 번 더 생각하고 말하거나(인성) 그 말을 일로 풀면(재성) 누그러집니다.",e:"바른말이 지나쳐 윗사람과 부딪힌다",g:["식상","관성"]},
+{k:"효신탈식",h:"梟神奪食",c:4,l:"올빼미 귀신(편인)이 밥그릇을 빼앗는다",x:"걱정과 생각이 너무 많아 정작 밥벌이와 즐거움을 놓치는 모습입니다. 밥그릇이 엎어진다고 ‘도식(倒食)’이라고도 합니다. 생각을 줄이고 현실의 일에 몸을 움직이면(재성) 풀립니다.",e:"걱정과 생각이 많아 정작 할 일을 놓친다",g:["인성","식상"]},
+{k:"군겁쟁재",h:"群劫爭財",c:4,v:1,l:"여러 겁재가 재물을 다툰다",x:"작은 재물을 여럿이 나누려 하니 다툼이 납니다. 동업, 형제간 돈 문제, 보증과 돈 빌려주기를 조심하라는 뜻입니다. 군비쟁재(群比爭財)라고도 합니다.",e:"작은 떡 하나에 달려드는 형제들",g:["비겁","재성"]},
+{k:"탐재괴인",h:"貪財壞印",c:4,v:1,l:"재물을 탐하다 도장을 깨뜨린다",x:"눈앞의 돈을 좇다가 공부·명예·신용·문서를 잃는 모습입니다. 시험을 앞두고 아르바이트에 빠지거나, 돈 때문에 약속을 어기는 일과 닮았습니다.",e:"눈앞의 돈 때문에 쌓아 온 신용을 잃는다",g:["재성","인성"]},
+{k:"재다신약",h:"財多身弱",c:4,v:1,l:"재물은 많고 몸은 약하다",x:"돈과 일은 많은데 내 체력과 그릇이 따라가지 못하는 모습입니다. ‘부잣집의 가난한 사람(富屋貧人)’이라 합니다. 혼자 다 지려 하지 말고 도와줄 사람(비겁)과 쉼·배움(인성)이 필요합니다.",e:"짐이 너무 무거워 지게꾼이 주저앉는다",g:["재성"]},
+{k:"관살혼잡",h:"官殺混雜",c:4,v:1,l:"정관과 칠살이 뒤섞인다",x:"윗사람이 둘, 해야 할 일이 둘이라 갈피를 못 잡는 모습입니다. 직업을 자주 바꾸거나 인연이 복잡해지기도 합니다. 하나를 정리하면 맑아집니다.",e:"윗사람이 둘이라 누구 말을 따를지 모른다",g:["관성"]},
+{k:"탐합망관",h:"貪合忘官",c:4,l:"합을 탐하다 관을 잊는다",x:"사람 만나는 재미, 어울리는 즐거움에 빠져 내 본분과 책임을 잊는 모습입니다. 탐합망생(貪合忘生)과 짝을 이룹니다.",e:"사람 만나는 재미에 빠져 맡은 일을 잊는다",g:["관성","합"]},
+{k:"기명종재",h:"棄命從財",c:5,l:"내 명을 버리고 재성을 따른다",x:"내 힘이 아주 약할 때는 고집을 버리고 돈과 일의 큰 흐름에 몸을 싣는 편이 낫습니다. 큰 회사나 큰 사업에 몸담아 함께 크는 모습입니다(종재격). 이때는 나를 세우려는 운이 오히려 탈이 됩니다.",e:"작은 배가 큰 물살을 타고 멀리 간다",g:["재성","용신"]},
+{k:"기명종살",h:"棄命從殺",c:5,l:"내 명을 버리고 칠살을 따른다",x:"내 힘이 아주 약하고 조직과 권력이 크면, 그 흐름을 따르며 성공합니다. 큰 조직의 규칙에 잘 맞추는 사람이 높이 오르는 모습입니다(종살격).",e:"큰 조직에 몸을 맡겨 함께 커 간다",g:["관성","용신"]}];
+
+const $=id=>document.getElementById(id);
+const col=c=>`var(${CH[c-1].c})`;
+const TAGS=["용신","오행","조후","비겁","식상","재성","관성","인성","합"];
+let fc=0,ft="",cur=0,open=false;
+const cnt={};D.forEach(d=>d.g.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+$("chf").innerHTML=`<button class="chip" data-c="0" aria-pressed="true">전체 ${D.length}</button>`+CH.map(c=>`<button class="chip" data-c="${c.n}" aria-pressed="false"><i style="background:var(${c.c})"></i>${c.t}</button>`).join("");
+$("tgf").innerHTML=TAGS.filter(t=>cnt[t]).map(t=>`<button class="chip" data-t="${t}" aria-pressed="false">${t} ${cnt[t]}</button>`).join("");
+function vis(){const q=$("q").value.trim();return D.map((d,i)=>[d,i]).filter(([d])=>(!fc||d.c===fc)&&(!ft||d.g.includes(ft))&&(!q||(d.k+d.h+d.l+d.x+d.e).includes(q)))}
+function list(){
+const v=vis();
+$("list").innerHTML=v.length?CH.map(c=>{const it=v.filter(([d])=>d.c===c.n);if(!it.length)return"";
+return `<div class="ch" style="--cc:var(${c.c})"><h3><b>${c.n}. ${c.t}</b>${c.s}</h3><div class="seals">${it.map(([d,i])=>`<button class="seal${i===cur?" cur":""}" data-i="${i}" aria-label="${d.k}">${d.v?'<span class="star" aria-hidden="true">★</span>':""}<span class="h" lang="zh">${[...d.h].map(x=>`<span>${x}</span>`).join("")}</span><span class="k">${d.k}</span></button>`).join("")}</div></div>`}).join(""):`<p class="empty">찾는 사자성어가 없습니다. 검색어를 바꾸거나 ‘전체 ${D.length}’를 눌러 보세요.</p>`;
+}
+function pool(){const v=vis().map(([,i])=>i);return v.length?v:D.map((_,i)=>i)}
+function card(){
+const d=D[cur],c=CH[d.c-1],p=pool();
+$("det").style.setProperty("--cc",col(d.c));
+$("pos").textContent=`${p.indexOf(cur)+1} / ${p.length}`;
+$("dsc").innerHTML=`<div class="top"><div class="big" lang="zh">${d.h}</div><small>${c.n}. ${c.t}</small><strong>${d.k}</strong></div>
+<div class="body"><dl>
+<div><dt>한 글자씩</dt><dd class="chars">${[...d.h].map(x=>`<span><b lang="zh">${x}</b>${R[x]||""}</span>`).join("")}</dd></div>
+<div><dt>글자 그대로</dt><dd>${d.l}</dd></div>
+<div><dt>생활 속 풀이</dt><dd>${d.x}</dd></div>
+<div><dt>생활로 비유하면</dt><dd class="msg">“${d.e}”</dd></div>
+<div><dt>관련 개념</dt><dd>${d.g.map(t=>`<span class="tag">${t}</span>`).join("")}${d.v?'<span class="tag">★ 「명리 사자성어 30」에도 나옴</span>':""}</dd></div>
+</dl>
+<div class="trace"><h4>획순 보며 손으로 쓰기</h4><p>‘▶ 획순 보기’를 누르면 네 글자가 차례로 한 획씩 써집니다. 글자 칸을 누르면 그 글자만 다시 보여 줍니다. 공책에 함께 따라 써 보세요.</p>
+<div class="tboxes" id="tboxes">${[...d.h].map((x,j)=>`<div class="tcell"><button class="tbox" data-j="${j}" aria-label="${x} 획순 보기"></button><small>${R[x]||""}</small></div>`).join("")}</div>
+<p class="tread" id="tr"></p>
+<div class="tctl"><button class="chip" id="tplay">▶ 획순 보기</button><button class="chip" id="tprint">🖨 연습지 인쇄</button></div>
+<div id="tsteps" aria-label="획순 단계 그림"></div></div>
+</div>`;
+$("dsc").scrollTop=0;
+trace(d);
+}
+
+/* 획순: Hanzi Writer(획순 자료 Make Me a Hanzi)를 인터넷에서 불러온다 */
+const SD={};
+const HW=()=>window.HanziWriter;
+function sdata(x){if(SD[x])return SD[x];if(!HW())return Promise.reject();return SD[x]=HW().loadCharacterData(x).catch(e=>{delete SD[x];throw e})}
+function stepSvg(dt,k){
+return `<svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">${dt.strokes.map((p,i)=>`<path d="${p}" class="${i<k?"s-on":i===k?"s-new":"s-bg"}"/>`).join("")}${dt.medians[k]?`<circle cx="${dt.medians[k][0][0]}" cy="${dt.medians[k][0][1]}" r="55" class="s-new" opacity=".55"/>`:""}</g></svg>`}
+const css=(el,v)=>{const s=document.createElement("span");s.style.color=`var(${v})`;el.append(s);const c=getComputedStyle(s).color;s.remove();return c};
+let tok=0;
+function trace(d){
+const ch=[...d.h],my=++tok,boxes=[...$("tboxes").querySelectorAll(".tbox")];
+$("tprint").onclick=()=>sheet(d);
+if(!HW()){$("tsteps").innerHTML=`<p class="terr">획순 자료를 불러오지 못했습니다. 인터넷에 연결된 상태에서 페이지를 다시 열어 주세요.</p>`;$("tplay").disabled=true;return}
+const ink=css(boxes[0],"--ink"),line=css(boxes[0],"--line"),hi=css(boxes[0],"--cc");
+const ws=boxes.map((b,j)=>{const sz=b.clientWidth||70;
+return HW().create(b,ch[j],{width:sz,height:sz,padding:5,showOutline:true,strokeColor:ink,outlineColor:line,highlightColor:hi,
+strokeAnimationSpeed:.8,delayBetweenStrokes:350,charDataLoader:(c,ok,no)=>sdata(c).then(ok,no)})});
+let run=0;
+const playFrom=(j,r)=>{if(r!==run||my!==tok||j>=ws.length)return;ws[j].animateCharacter({onComplete:()=>setTimeout(()=>playFrom(j+1,r),400)})};
+$("tplay").onclick=()=>{const r=++run;ws.forEach(w=>w.hideCharacter());setTimeout(()=>playFrom(0,r),300)};
+$("tboxes").onclick=e=>{const b=e.target.closest(".tbox");if(!b)return;run++;ws[+b.dataset.j].animateCharacter()};
+Promise.all(ch.map(x=>sdata(x).catch(()=>null))).then(all=>{if(my!==tok)return;
+$("tr").textContent=ch.map((x,j)=>`${x} ${all[j]?all[j].strokes.length+"획":"?"}`).join(" · ");
+$("tsteps").innerHTML=ch.map((x,j)=>{const dt=all[j];return `<div class="sgroup"><h5><b lang="zh">${x}</b> ${R[x]||""}${dt?` · 총 ${dt.strokes.length}획`:""}</h5>${dt?`<div class="steps">${dt.strokes.map((_,k)=>`<div class="step">${stepSvg(dt,k)}${k+1}</div>`).join("")}</div>`:`<p class="terr">이 글자의 획순 자료를 찾지 못했습니다.</p>`}</div>`}).join("")});
+}
+function sheet(d){
+const ch=[...d.h];
+if(!HW()){alert("획순 자료를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return}
+Promise.all(ch.map(x=>sdata(x).catch(()=>null))).then(all=>{
+$("sheet").innerHTML=`<h1>${d.h} ${d.k}</h1><p class="sub">${d.l} — “${d.e}”</p>`+ch.map((x,j)=>{const dt=all[j];
+return `<div class="pch"><h2>${x}<small>${R[x]||""}${dt?` · 총 ${dt.strokes.length}획`:""}</small></h2>
+${dt?`<div class="psteps">${dt.strokes.map((_,k)=>`<div>${stepSvg(dt,k)}${k+1}</div>`).join("")}</div>`:"<p>획순 자료 없음</p>"}
+<div class="prow">${Array.from({length:10},(_,i)=>`<div class="pbox">${i<4?x:""}</div>`).join("")}</div></div>`}).join("");
+setTimeout(()=>print(),300)})}
+
+/* 풀이 화면 열기·닫기 (휴대폰 뒤로 가기 버튼으로도 닫힘) */
+function show(on){open=on;$("det").classList.toggle("on",on);$("det").setAttribute("aria-hidden",!on);document.body.classList.toggle("lock",on);if(!on){tok++;list()}}
+function openDet(i){cur=i;try{localStorage.setItem("sjm-cur",i)}catch(e){}card();if(!open){history.pushState({det:1},"");show(true)}}
+function go(s){const p=pool();let k=p.indexOf(cur);k=k<0?0:(k+s+p.length)%p.length;cur=p[k];try{localStorage.setItem("sjm-cur",cur)}catch(e){}card()}
+addEventListener("popstate",()=>{if(open)show(false)});
+$("back").onclick=()=>history.state&&history.state.det?history.back():show(false);
+$("pv").onclick=()=>go(-1);$("nx").onclick=()=>go(1);
+// 좌우로 밀어 넘기기
+let sx=0,sy=0;
+$("dsc").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("dsc").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<50&&!e.target.closest(".tboxes"))go(dx<0?1:-1)},{passive:true});
+document.addEventListener("keydown",e=>{if(!open)return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);if(e.key==="Escape")$("back").click()});
+
+$("list").addEventListener("click",e=>{const b=e.target.closest(".seal");if(b)openDet(+b.dataset.i)});
+$("chf").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;fc=+b.dataset.c;$("chf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));list()});
+$("tgf").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;ft=ft===b.dataset.t?"":b.dataset.t;$("tgf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===ft));list()});
+$("q").addEventListener("input",list);
+try{const s=localStorage.getItem("sjm-cur");if(s!==null&&+s>=0&&+s<D.length)cur=+s}catch(e){}
+list();
+
+/* 아래 탭: 사전 / 퀴즈 */
+const tab=q=>{document.body.classList.toggle("quiz",q);$("t1").setAttribute("aria-pressed",!q);$("t2").setAttribute("aria-pressed",q);scrollTo(0,0)};
+$("t1").onclick=()=>tab(false);$("t2").onclick=()=>tab(true);
+
+let qa=0,qr=0,qi=0,done=false;
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(){
+done=false;qi=Math.floor(Math.random()*D.length);
+const others=sh(D.map((_,i)=>i).filter(i=>i!==qi)).slice(0,3);
+const d=D[qi];$("qm").textContent=`“${d.l}”, 생활로 비유하면 “${d.e}”`;
+$("qo").innerHTML=sh([qi,...others]).map(i=>`<button class="opt" data-i="${i}"><b lang="zh">${D[i].h}</b>${D[i].k}</button>`).join("");
+}
+$("qo").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||done)return;done=true;qa++;
+const ok=+b.dataset.i===qi;if(ok)qr++;else b.classList.add("no");
+$("qo").querySelector(`[data-i="${qi}"]`).classList.add("ok");
+$("qs").textContent=`${qa}문제 중 ${qr}개 맞음`;});
+$("qn").addEventListener("click",quiz);
+quiz();
+}
+</script>
+</body>
+</html>

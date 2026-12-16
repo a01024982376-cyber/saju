@@ -84,28 +84,62 @@ nav a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 }
 @media print{nav{display:none}section{padding:18px 0}.card,dl>div,tr{break-inside:avoid}:root{color-scheme:light}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* ===== 휴대폰 화면 구성 ===== */
+html{scroll-padding-top:calc(var(--bar,150px) + 6px)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) 0 8px}
+.bar>*{max-width:820px;margin-inline:auto}
+.ttl{display:flex;align-items:center;padding-right:16px}
+.ttl a{flex:none;width:48px;height:48px;display:grid;place-items:center;font-size:22px;color:inherit;text-decoration:none}
+.ttl h1{font-size:21px;margin:0}
+.ttl small{margin-left:auto;font-size:14px;color:var(--soft)}
+.sb{padding:0 14px 8px}
+input[type=search]{min-height:46px;background:var(--panel);border-color:var(--line)}
+nav,.jump{position:static;border:0;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block:0;padding:0 14px}
+nav::-webkit-scrollbar,.jump::-webkit-scrollbar{display:none}
+nav a{line-height:26px}
+.jump a{flex:1 0 44px;line-height:42px}
+main{padding:0 14px}
+section{scroll-margin-top:0;padding:24px 0}
+#gicho>section:last-child{border:0}
+#sajeon{padding:0 0 24px;border:0}
+.cho{scroll-margin-top:0}
+.cho h3{font-size:18px;padding:18px 0 4px;border-bottom-width:1px}
+details{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:auto 1fr 16px;align-items:center;column-gap:8px;min-height:60px;padding:8px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:18px;line-height:1.4}
+summary i{font-style:normal;font-size:15px;color:var(--soft)}
+summary span{grid-column:1/3;grid-row:2;font-size:15px;line-height:1.5;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+summary::after{content:"";grid-column:3;grid-row:1/3;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details[open] summary span{display:none}
+details[open] summary{min-height:48px}
+details p{margin:0 0 10px}
+details .ex{background:var(--panel);border-radius:10px;padding:10px 14px;margin:0 0 14px;color:inherit;font-size:16px}
+body:not(.g) #gicho,body:not(.g) nav,body.g #sajeon,body.g .sb,body.g .jump{display:none}
+.tabs{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{border:0;background:none;height:64px;font:inherit;font-size:16px;font-weight:700;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--su);box-shadow:inset 0 3px 0 var(--su)}
+@media print{.bar,.tabs{display:none}#gicho,#sajeon{display:block!important}body{padding:0}}
 </style>
 </head>
 <body>
 
-<header>
-<h1>명리 용어사전</h1>
-<p class="lead">모르는 용어는 바로 찾아보세요. 사전 아래에는 사주팔자부터 신살까지 기초를 차례로 정리했습니다.</p>
+<header class="bar" id="bar">
+<div class="ttl"><a href="../" aria-label="사자성어 사전으로 돌아가기">←</a><h1>명리 용어사전</h1><small><span id="cnt"></span>개</small></div>
+<div class="sb"><input type="search" id="q" placeholder="용어나 뜻으로 찾기 (예: 공망)" aria-label="용어 찾기"></div>
+<div class="jump" id="jump"></div>
+<nav aria-label="기초 정리 목차">
+<a href="#palja">사주팔자</a><a href="#ohaeng">오행</a><a href="#cheongan">천간</a><a href="#jiji">지지</a><a href="#sipseong">십성</a><a href="#hapchung">합·충·형</a><a href="#haeseok">해석 용어</a><a href="#un">운</a><a href="#sinsal">신살</a><a href="#sunseo">공부 순서</a>
+</nav>
 </header>
-
-<nav aria-label="목차"><div>
-<a href="../" aria-label="사자성어 사전으로 돌아가기">← 처음</a><a class="main" href="#sajeon">용어 사전</a><a href="#palja">사주팔자</a><a href="#ohaeng">오행</a><a href="#cheongan">천간</a><a href="#jiji">지지</a><a href="#sipseong">십성</a><a href="#hapchung">합·충·형</a><a href="#haeseok">해석 용어</a><a href="#un">운</a><a href="#sinsal">신살</a><a href="#sunseo">공부 순서</a>
-</div></nav>
 
 <main>
 <!-- ===== 용어 사전 =====
      추가하는 법: 아래 목록에 한 줄을 더 쓰면 됩니다. 가나다 정렬은 자동입니다.
      형식:  용어 | 한자 | 뜻 | 예 (예는 없어도 됨) -->
 <section id="sajeon">
-<h2>용어 사전</h2>
-<p><span id="cnt"></span>개 용어를 가나다순으로 풀이했습니다.</p>
-<input type="search" id="q" placeholder="용어나 뜻으로 찾기 (예: 공망)" aria-label="용어 찾기">
-<div class="jump" id="jump"></div>
 <div id="dict"></div>
 <p id="none" class="tip" hidden>찾는 용어가 없습니다. 다른 낱말로 찾아보세요.</p>
 </section>
@@ -226,6 +260,7 @@ nav a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 십이신살 | 十二神殺 | 연지나 일지의 삼합을 기준으로 열두 지지에 차례로 붙이는 신살입니다. 겁살, 재살, 천살, 지살, 연살(도화), 월살, 망신살, 장성살, 반안살, 역마살, 육해살, 화개살입니다. | 인·오·술 기준: 해 겁살, 자 재살, 축 천살, 인 지살, 묘 연살, 진 월살, 사 망신살, 오 장성살, 미 반안살, 신(申) 역마살, 유 육해살, 술 화개살
 </script>
 
+<div id="gicho">
 <!-- ===== 1. 사주팔자 ===== -->
 <section id="palja">
 <h2>사주팔자</h2>
@@ -382,7 +417,9 @@ nav a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 <!-- ===== 새 항목은 여기에 <section>으로 추가 ===== -->
 
+</div>
 </main>
+<div class="tabs" role="group" aria-label="보기 바꾸기"><button id="t1" aria-pressed="true">📖 용어사전</button><button id="t2" aria-pressed="false">📚 기초 정리</button></div>
 
 <script>
 const EL=['mok','hwa','to','geum','su'], EN='목화토금수';
@@ -420,15 +457,29 @@ me.onchange=draw;draw();
   for(const t of T)(groups[CHO[Math.floor((t[0].charCodeAt(0)-44032)/588)]||'기타']??=[]).push(t);
   $('cnt').textContent=T.length;
   $('jump').innerHTML=Object.keys(groups).map(k=>`<a href="#cho-${k}">${k}</a>`).join('');
-  $('dict').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="cho" id="cho-${k}"><h3>${k}</h3><dl>`+
-    v.map(([n,h,d,e])=>`<div><dt>${n}<small>${h}</small></dt><dd>${d}${e?`<span class="ex"><b>예</b> ${e}</span>`:''}</dd></div>`).join('')+'</dl></div>').join('');
+  $('dict').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="cho" id="cho-${k}"><h3>${k}</h3>`+
+    v.map(([n,h,d,e])=>`<details data-n="${n}"><summary><b>${n}</b><i>${h}</i><span>${d}</span></summary><p>${d}</p>${e?`<p class="ex"><b>예</b> ${e}</p>`:''}</details>`).join('')+'</div>').join('');
+  const all=[...document.querySelectorAll('#dict details')];
   $('q').oninput=()=>{
-    const q=$('q').value.trim();let any=false;
-    document.querySelectorAll('.cho').forEach(g=>{let on=false;
-      g.querySelectorAll('dl>div').forEach(r=>{r.hidden=!r.textContent.includes(q);if(!r.hidden)on=true});
-      g.hidden=!on;any||=on});
-    $('none').hidden=any;$('jump').hidden=!!q;
+    const q=$('q').value.trim(), hit=all.filter(r=>r.textContent.includes(q));
+    // 이름이 똑같은 용어나, 결과가 셋 이하면 바로 펼침
+    all.forEach(r=>{r.hidden=!hit.includes(r);r.open=!!q&&!r.hidden&&(r.dataset.n===q||hit.length<4)});
+    document.querySelectorAll('.cho').forEach(g=>g.hidden=!g.querySelector('details:not([hidden])'));
+    $('none').hidden=hit.length>0;$('jump').hidden=!!q;size();scrollTo({top:0,behavior:'instant'});
   };
+  const size=()=>document.documentElement.style.setProperty('--bar',$('bar').offsetHeight+'px');
+  // 아래 탭: 보던 위치를 기억함
+  const pos=[0,0];
+  const tab=g=>{const was=+document.body.classList.contains('g');if(was===g)return scrollTo({top:0});
+    pos[was]=scrollY;document.body.classList.toggle('g',!!g);
+    $('t1').setAttribute('aria-pressed',!g);$('t2').setAttribute('aria-pressed',!!g);size();scrollTo({top:pos[g],behavior:'instant'})};
+  $('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
+  // 목차 이동 (뒤로 가기가 쌓이지 않게 함)
+  document.querySelectorAll('nav a,.jump a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView()});
+  const h=$(decodeURIComponent(location.hash.slice(1)));
+  if(h&&$('gicho').contains(h)){tab(1);h.scrollIntoView()}
+  size();addEventListener('resize',size);document.fonts?.ready.then(size);
+  addEventListener('beforeprint',()=>all.forEach(r=>r.open=true));
 })();
 </script>
 </body>

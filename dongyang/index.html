@@ -54,14 +54,16 @@ blockquote{margin:12px 0;font:700 22px/1.6 "Noto Serif KR",serif}
 .op.ok{border-color:light-dark(#2f7a45,#6cc287);background:light-dark(#e9f5ec,#17301e)}.op.no{border-color:var(--su);background:var(--sul)}
 .go{font:inherit;font-weight:700;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);margin-top:14px;cursor:pointer}
 .go[hidden]{display:none}
+.dl{display:flex;align-items:center;justify-content:center;min-height:54px;max-width:420px;margin:16px auto 0;padding:8px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.dl small{font-size:15px;font-weight:400;margin-left:8px}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
-footer a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--do)}
+footer a:not(.dl){display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--do)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="hero" aria-hidden="true"><span>道</span><span>術</span></div>
-<header class="ttl"><h1>동양학의 분류와 종류</h1><p>이치를 밝히는 <b class="d">도학</b>, 현실에 쓰는 <b class="s">술학</b></p></header>
+<header class="ttl"><h1>동양학의 분류와 종류</h1><p>이치를 밝히는 <b class="d">도학</b>, 현실에 쓰는 <b class="s">술학</b></p><a class="dl" href="dongyang-lecture.pdf" download="동양학_도학과술학_강의자료.pdf">PDF 내려받기<small>24쪽, 3MB</small></a></header>
 <nav aria-label="목차"><a href="#map">한눈에</a><a href="#do">도학</a><a href="#sul">술학</a><a href="#his">사주 역사</a><a href="#kor">한국 사주학</a><a href="#use">활용</a><a href="#quiz">문제 풀기</a></nav>
 <main>
 
@@ -175,7 +177,7 @@ footer a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;
 <p class="q" id="qq"></p><div id="qo"></div><div id="qa" aria-live="polite"></div><button class="go" id="qn" hidden>다음 문제</button>
 </section>
 
-<footer><p class="sm">도학과 술학의 이분법은 이해를 돕기 위한 강의용 틀이며, 학계의 유일한 표준 분류는 아닙니다. 인물의 생몰년과 책의 초판 연도는 자료마다 조금씩 다를 수 있습니다.</p><a href="../">명리 사자성어 47 공부하기</a></footer>
+<footer><a class="dl" href="dongyang-lecture.pdf" download="동양학_도학과술학_강의자료.pdf">PDF 내려받기<small>24쪽, 3MB</small></a><p class="sm" style="margin-top:18px">도학과 술학의 이분법은 이해를 돕기 위한 강의용 틀이며, 학계의 유일한 표준 분류는 아닙니다. 인물의 생몰년과 책의 초판 연도는 자료마다 조금씩 다를 수 있습니다.</p><a href="../">명리 사자성어 47 공부하기</a></footer>
 </main>
 <script>
 const Q=[

@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4f91">
 <title>나의 사주 풀이</title>
+<meta name="description" content="생년월일을 넣으면 타고난 성향과 강점, 앞으로의 방향을 살펴봅니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="나의 사주 풀이">
+<meta property="og:description" content="생년월일을 넣으면 타고난 성향과 강점, 앞으로의 방향을 살펴봅니다.">
+<meta property="og:url" content="https://a01024982376-cyber.github.io/saju/pulyi/">
+<meta property="og:image" content="https://a01024982376-cyber.github.io/saju/pulyi/og.png">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="400">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d21,#eceae5);--soft:light-dark(#5c6068,#a7abb2);--line:light-dark(#dedcd6,#32373e);--panel:light-dark(#f5f4f0,#1b1e23);
 --mok:light-dark(#2f7a45,#6cc287);--hwa:light-dark(#c8361d,#ff7a5c);--to:light-dark(#946410,#e0b050);--geum:light-dark(#5a6270,#aab3c0);--su:light-dark(#1d4f91,#78a8ee)}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:#fff;--ink:#1b1d21;--soft:#5c6068;--line:#dedcd6;--panel:#f5f4f0;--mok:#2f7a45;--hwa:#c8361d;--to:#946410;--geum:#5a6270;--su:#1d4f91}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -181,7 +190,7 @@ function render(r,name,sample,male){
  const top=r.power.indexOf(Math.max(...r.power)), none=[0,1,2,3,4].filter(i=>!r.count[i]), H=el(r.help);
  const homeG=S.god(r.me,S.mainStem(D.b)), st=K.strength[r.strength], pc=x=>Math.round(x)+'%';
  const now=new Date(), Y=now.getMonth()<1||(now.getMonth()===1&&now.getDate()<4)?now.getFullYear()-1:now.getFullYear();
- const li=r.luck.findLastIndex(x=>x.from<=Y), L=r.luck[li];
+ const li=r.luck.filter(x=>x.from<=Y).length-1, L=r.luck[li];
  const gOf=s=>S.god(r.me,s), gr=s=>K.groups[gOf(s)>>1];
  const yr=y=>{const p=S.yearPillar(y);return `<h3>${y}년 ${ko(p)}년 <span class="soft">(${S.GODS[gOf(p.s)]})</span></h3><p>${K.year[gOf(p.s)]} ${ctx.flow(p).say}</p><p class="why">원국과의 관계: ${ctx.flow(p).text}</p>`};
  const ln=r.lunar, goals=[['일',g1.work,`가장 강한 ${g1.name}을 살리는 방향`],['배움',H.learn,`도움 되는 ${H.name}(${S.ELEMENTS[r.help]}) 기운을 채우는 방향`],['봉사',g2.give,`두 번째로 강한 ${g2.name}을 나누는 방향`],['취미',H.hobby,`${H.name}(${S.ELEMENTS[r.help]}) 기운을 생활에서 만나는 방향`]];

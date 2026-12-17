@@ -100,12 +100,12 @@ function build(o){
   let hp=null; if(known){ const b=Math.floor((hh+1)/2)%12, ds=(late&&o.yaja)?dp.s+1:dp.s; hp={s:(ds%5*2+b)%10,b}; }
   const pillars=[yp,mp,dp,hp], me=dp.s;
   // 오행 세력: 월지 비중을 가장 크게, 지지는 지장간 날수로 나눔
-  const WS=[.8,1,1,1], WB=[.8,2.5,1.3,1], pow=[0,0,0,0,0], count=[0,0,0,0,0], grp=[0,0,0,0,0];
+  const WS=[.8,1,1,1], WB=[.8,2.5,1.3,1], pow=[0,0,0,0,0], count=[0,0,0,0,0], grp=[0,0,0,0,0], gp=Array(10).fill(0);
   pillars.forEach((p,i)=>{ if(!p) return; count[stemEl(p.s)]++; count[branchEl[p.b]]++;
-    const add=(s,w,self)=>{ pow[stemEl(s)]+=w; if(!self) grp[god(me,s)>>1]+=w; };
+    const add=(s,w,self)=>{ pow[stemEl(s)]+=w; if(!self){ grp[god(me,s)>>1]+=w; gp[god(me,s)]+=w; } };
     add(p.s,WS[i],i===2); for(const [s,k] of HIDDEN[p.b]) add(s,WB[i]*k/30); });
   const pct=a=>{const t=a.reduce((x,y)=>x+y);return a.map(x=>x/t*100);};
-  const power=pct(pow), groups=pct(grp), support=groups[0]+groups[4];
+  const power=pct(pow), groups=pct(grp), gods=pct(gp), support=groups[0]+groups[4];
   const strength=support>=48?'strong':support<36?'weak':'even';
   // 도움 되는 오행: 조후(계절) 먼저, 다음 억부(강약)
   let help,why; const e=stemEl(me), least=a=>a.reduce((x,y)=>groups[y]<groups[x]?y:x);
@@ -127,7 +127,7 @@ function build(o){
   if(known&&dst) notes.push('서머타임이 시행되던 때라 시계보다 1시간 이른 시각으로 계산했습니다.');
   if(known&&late) notes.push(o.yaja?'밤 11시 이후 출생이며, 자정에 날이 바뀌는 것(야자시)으로 계산했습니다.':'밤 11시 이후 출생이라 다음 날의 일주로 계산했습니다. 야자시를 쓰는 유파에서는 일주가 달라집니다.');
   if(!known) notes.push('태어난 시간을 몰라 시주를 뺀 여섯 글자로만 풀이했습니다.');
-  return {solar:{y,m,d},lunar:solarToLunar(y,m,d),pillars,me,count,power,groups,support,strength,help,why,luck,fwd,notes,known,
+  return {solar:{y,m,d},lunar:solarToLunar(y,m,d),pillars,me,count,power,groups,gods,support,strength,help,why,luck,fwd,notes,known,
     clock:known?`${hh}시 ${String(mm).padStart(2,'0')}분`:null};
 }
 return {build,god,gz,mainStem,yearPillar,stemEl,branchEl,HIDDEN,GODS,STEMS,BRANCHES,STEM_KO,BRANCH_KO,ELEMENTS,TERMS,

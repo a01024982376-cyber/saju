@@ -80,6 +80,26 @@ const gz=i=>({s:i%10,b:i%12});
 const mainStem=b=>HIDDEN[b][HIDDEN[b].length-1][0];
 const yearPillar=y=>gz(mod(y-4,60));
 
+/* ---------- 글자끼리의 관계 ----------
+   기둥 배열(연월일시, 운을 덧붙이면 4번 자리)에서 천간합·육합·삼합·반합·충·형을 찾는다.
+   반합은 왕지(子午卯酉)가 낀 것만, 寅申·丑未는 세 글자가 다 모인 삼형이 아니면 충으로만 본다. */
+function links(ps){
+  const out=[], at=ps.map((p,i)=>i).filter(i=>ps[i]), B=i=>ps[i].b, pairs=[];
+  at.forEach((i,k)=>at.slice(k+1).forEach(j=>pairs.push([i,j])));
+  const add=(type,pos,x={})=>out.push({type,pos,...x}), who=set=>at.filter(i=>set.includes(B(i))), full=set=>set.every(b=>at.some(i=>B(i)===b));
+  for(const [i,j] of pairs){ const a=ps[i].s,b=ps[j].s; if(Math.abs(a-b)===5) add('천간합',[i,j],{stem:true,el:(Math.min(a,b)+2)%5}); }
+  const tri=[[8,0,4],[5,9,1],[2,6,10],[11,3,7]], triEl=[4,3,1,0];
+  tri.forEach((t,k)=>{ if(full(t)) add('삼합',who(t),{el:triEl[k]});
+    else for(const [i,j] of pairs) if(B(i)!==B(j)&&t.includes(B(i))&&t.includes(B(j))&&[B(i),B(j)].includes(t[1])) add('반합',[i,j],{el:triEl[k]}); });
+  const tx=[[2,5,8],[1,10,7]].map(t=>{ const f=full(t); if(f) add('삼형',who(t)); return [t,f]; });
+  for(const [i,j] of pairs){ const a=B(i),b=B(j);
+    if((a+b)%12===1) add('육합',[i,j]);
+    if((a+6)%12===b) add('충',[i,j]);
+    if((a===0&&b===3)||(a===3&&b===0)) add('형',[i,j]);
+    if(a===b&&[4,6,9,11].includes(a)) add('자형',[i,j]);
+    for(const [t,f] of tx) if(!f&&a!==b&&t.includes(a)&&t.includes(b)&&(a+6)%12!==b) add('형',[i,j]); }
+  return out; }
+
 /* o: {y,m,d, h,mi | h:null, lunar, leap, male, lon(경도|null), yaja} */
 function build(o){
   const {y,m,d}=o.lunar?lunarToSolar(o.y,o.m,o.d,o.leap):o;
@@ -130,6 +150,6 @@ function build(o){
   return {solar:{y,m,d},lunar:solarToLunar(y,m,d),pillars,me,count,power,groups,gods,support,strength,help,why,luck,fwd,notes,known,
     clock:known?`${hh}시 ${String(mm).padStart(2,'0')}분`:null};
 }
-return {build,god,gz,mainStem,yearPillar,stemEl,branchEl,HIDDEN,GODS,STEMS,BRANCHES,STEM_KO,BRANCH_KO,ELEMENTS,TERMS,
+return {build,links,god,gz,mainStem,yearPillar,stemEl,branchEl,HIDDEN,GODS,STEMS,BRANCHES,STEM_KO,BRANCH_KO,ELEMENTS,TERMS,
   sunAt,sunLon,lunarToSolar,solarToLunar,lunarYear,jdn,fromJdn,jd2ms,ms2jd,offset};
 })();

@@ -3,7 +3,7 @@
    answer(c) → {see:[[요소, 본 내용]…], head:한 줄 답, say:[풀이…], act:해 볼 일} */
 const QNA = (() => {
 const S=Saju, G=['비겁','식상','재성','관성','인성'], POS=['연','월','일','시'];
-const CHUNG=(a,b)=>(a+6)%12===b, HAP=(a,b)=>(a+b)%12===1;
+const HAP=(a,b)=>(a+b)%12===1;
 const GUIN={0:[1,7],4:[1,7],6:[1,7],1:[0,8],5:[0,8],2:[11,9],3:[11,9],8:[3,5],9:[3,5],7:[2,6]}; // 천을귀인
 
 function context(r,male,Y){
@@ -13,14 +13,29 @@ function context(r,male,Y){
   const where=i=>{ const v=list.filter(x=>x.g>>1===i); if(v.length) return v.map(x=>`${x.at} ${x.ch}(${S.GODS[x.g]})`).join(', ')+`, 세력 ${pc(i)}`;
     const h=[]; P.forEach((p,k)=>p&&S.HIDDEN[p.b].forEach(([s])=>{ if(god(s)>>1===i) h.push(`${POS[k]}지 속 ${S.STEMS[s]}`); }));
     return h.length?`겉에는 없고 ${h.join(', ')}에 숨어 있음, 세력 ${pc(i)}`:'원국에 없음'; };
-  const dayB=P[2].b, rel=(b,skip)=>{ const o=[]; P.forEach((p,i)=>{ if(!p||i===skip) return; if(CHUNG(b,p.b)) o.push(`${POS[i]}지 ${S.BRANCHES[p.b]}(충)`); if(HAP(b,p.b)) o.push(`${POS[i]}지 ${S.BRANCHES[p.b]}(합)`); }); return o; };
+  // 글자 관계. at(i)=i번째 지지에 걸린 관계, flow(p)=운의 기둥 p가 원국과 맺는 관계
+  const dayB=P[2].b, links=S.links(P), ch=(l,j)=>`${POS[j]}${l.stem?'간 '+S.STEMS[P[j].s]:'지 '+S.BRANCHES[P[j].b]}`;
+  const tag=l=>l.type+(l.el!=null&&!l.stem?' '+KNOW.elements[l.el].name:'');
+  const at=i=>links.filter(l=>!l.stem&&l.pos.includes(i));
+  const rel=i=>at(i).map(l=>`${l.pos.filter(j=>j!==i).map(j=>ch(l,j)).join('·')}(${tag(l)})`).join(', ');
+  const has=(i,re,j)=>at(i).some(l=>re.test(l.type)&&(j==null||l.pos.includes(j)));
+  const flow=p=>{ const ls=S.links([...P,p]).filter(l=>l.pos.includes(4)), out=[];
+    const t=ls.map(l=>`${l.pos.filter(j=>j!==4).map(j=>ch(l,j)).join('·')}(${tag(l)})`).join(', ')||'합·충·형 없음';
+    for(const l of ls) if(l.type==='삼합'){ const g=(l.el-S.stemEl(r.me)+5)%5; out.push(`들어온 글자가 원국과 ${KNOW.elements[l.el].name}(${S.ELEMENTS[l.el]}) 삼합을 이루어, ${KNOW.groups[g].title}이 한데 모입니다.`); }
+      else if(l.type==='삼형') out.push('세 글자의 삼형이 이루어지니, 서두르지 말고 문서와 약속을 한 번 더 살피세요.');
+    const by={충:[],형:[],합:[]}; [0,1,2,3].forEach(i=>{ const T=ls.filter(l=>l.pos.includes(i)&&!/삼/.test(l.type)).map(l=>l.type), k=T.includes('충')?'충':T.some(x=>/형/.test(x))?'형':T.length?'합':''; if(k) by[k].push(KNOW.areas[i]); });
+    const jn=a=>a.map(x=>`'${x}'`).join(', ');
+    if(by.충.length) out.push(`${jn(by.충)} 자리는 충을 만나 변화가 생기기 쉬우니 여유를 두세요.`);
+    if(by.형.length) out.push(`${jn(by.형)} 자리는 형을 만나 다듬고 조율할 일이 생기기 쉽습니다.`);
+    if(by.합.length) out.push(`${jn(by.합)} 자리는 합을 만나 손잡을 일이 생기기 쉽습니다.`);
+    return {text:t,say:out.join(' '),list:ls}; };
   const L=r.luck.filter(x=>x.from<=Y).pop(), yp=y=>S.yearPillar(y);
   const yn=y=>`${y}년 ${S.STEMS[yp(y).s]}${S.BRANCHES[yp(y).b]}`;
   const years=f=>[...Array(10).keys()].map(i=>Y+i).filter(y=>f(yp(y),y));
   const order=[0,1,2,3,4].sort((a,b)=>r.groups[b]-r.groups[a]);
   const name=g=>S.GODS[g], bn=b=>S.BRANCHES[b];
   const luckTxt=L?`${S.STEMS[L.s]}${bn(L.b)} 대운 (${name(god(L.s))}·${name(gb(L.b))})`:'첫 대운 전';
-  return {r,male,Y,P,god,gb,list,pc,lv,where,rel,dayB,L,yp,yn,years,order,name,bn,luckTxt,
+  return {r,male,Y,P,god,gb,list,pc,lv,where,rel,has,at,flow,links,dayB,L,yp,yn,years,order,name,bn,luckTxt,
     mg:gb(P[1].b), dg:gb(dayB), me:KNOW.stems[r.me], help:KNOW.elements[r.help], st:KNOW.strength[r.strength],
     weak:r.strength==='weak', strong:r.strength==='strong',
     hour:P[3]?`${S.STEMS[P[3].s]}${bn(P[3].b)} (${name(god(P[3].s))}·${name(gb(P[3].b))})`:'태어난 시간을 몰라 볼 수 없음'};
@@ -40,6 +55,7 @@ const list=[
   head:`${KNOW.groups[c.mg>>1].title}을 쓰는 일이 잘 맞습니다.`,
   say:[`월지가 ${J(c.name(c.mg),'이라','라')} ${JOB[c.mg]} 쪽에서 힘을 내기 좋습니다.`,
     c.order[0]===c.mg>>1?`가장 강한 십신도 같은 ${G[c.order[0]]}이라 방향이 뚜렷합니다. 한 분야를 오래 파는 것이 유리합니다.`:`여기에 가장 강한 ${G[c.order[0]]}의 힘을 더하면, ${KNOW.groups[c.order[0]].work}도 어울립니다.`,
+    ...c.links.filter(l=>l.type==='삼합').map(l=>`지지에 ${KNOW.elements[l.el].name} 삼합이 있어 ${KNOW.groups[(l.el-S.stemEl(c.r.me)+5)%5].title}이 한데 모입니다. 이 힘을 쓰는 자리에서 크게 밀고 나갈 수 있습니다.`),
     `${c.me.name} 일간의 "${c.me.good[0]}"이 일터에서 돋보이는 장점입니다.`],
   act:'지금까지 했던 일 가운데 시간 가는 줄 몰랐던 일 세 가지를 적고, 위의 방향과 겹치는 것을 찾아보세요.'})},
 
@@ -64,12 +80,12 @@ const list=[
     c.lv(4)===0?'인성이 적은 편이니 큰 지출은 하루 묵혀 두고 결정하는 습관이 도움이 됩니다.':'인성이 있어 한 번 더 살피는 힘이 있습니다. 급할 때일수록 그 힘을 쓰세요.'],
   act:'한 달 동안 쓴 돈을 "꼭 필요, 기쁨, 체면" 세 가지로 나누어 보세요.'}; }},
 
-{cat:'일과 재물', q:'이직이나 새 일을 시작해도 될까요?', answer:c=>{ const mb=c.P[1].b, y0=c.yp(c.Y), hit=[]; if(c.L&&CHUNG(c.L.b,mb)) hit.push('대운'); if(CHUNG(y0.b,mb)) hit.push('올해');
+{cat:'일과 재물', q:'이직이나 새 일을 시작해도 될까요?', answer:c=>{ const mb=c.P[1].b, y0=c.yp(c.Y), hit=[]; const mv=p=>c.flow(p).list.find(l=>!l.stem&&l.pos.includes(1)&&/충|형/.test(l.type)); if(c.L&&mv(c.L)) hit.push(`대운(${mv(c.L).type})`); if(mv(y0)) hit.push(`올해(${mv(y0).type})`);
   const ys=c.years(p=>[1,2].includes(c.god(p.s)>>1));
-  return {see:[['월지 (일의 터전)',`${c.bn(mb)}, ${c.rel(mb,1).join(', ')||'원국 안에서 합과 충 없이 조용함'}`],['식상·비겁 (시작하는 힘)',`식상 ${c.pc(1)}, 비겁 ${c.pc(0)}`],['다음으로 운',`${c.luckTxt}, ${c.yn(c.Y)}`]],
+  return {see:[['월지 (일의 터전)',`${c.bn(mb)}, ${c.rel(1)||'원국 안에서 합·충·형 없이 조용함'}`],['식상·비겁 (시작하는 힘)',`식상 ${c.pc(1)}, 비겁 ${c.pc(0)}`],['다음으로 운',`${c.luckTxt}, ${c.yn(c.Y)}`]],
   head:hit.length?'터전이 움직이는 때라 변화의 마음이 커질 수 있습니다.':'터전은 조용한 편이니, 서두르지 않고 준비해서 옮길 수 있습니다.',
   say:[c.r.groups[0]+c.r.groups[1]>=40?'새로 시작하는 힘이 충분한 편입니다. 부족하기 쉬운 것은 마무리와 계획입니다.':'시작보다 지키고 다지는 힘이 큰 편입니다. 완전히 그만두기보다 겹쳐서 옮기는 방식이 편안합니다.',
-    hit.length?`${hit.join('과 ')}의 지지가 월지와 충을 이룹니다. 충은 나쁜 일이 아니라 자리가 흔들려 바뀌는 기운이니, 다음 자리를 정해 두고 움직이세요.`:'',
+    hit.length?`월지를 움직이는 운은 ${hit.join(', ')}입니다. 충은 자리가 바뀌는 기운, 형은 다듬고 고치는 기운이며 나쁜 일이라는 뜻이 아니니, 다음 자리를 정해 두고 움직이세요.`:'',
     ys.length?`앞으로 10년 가운데 ${yl(ys)}은 천간에 식상이나 재성이 들어와 새 일을 펼치는 뜻이 살아나는 해입니다.`:''],
   act:'옮기기 전에 "생활비 여섯 달 치, 다음 자리, 가족의 동의" 세 가지를 확인하세요.'}; }},
 
@@ -89,10 +105,11 @@ const list=[
     c.lv(1)===0?'표현이 적은 편이라 속마음이 오해받을 수 있으니, 고마움은 말로 전해 주세요.':'식상이 있어 이야기와 나눔으로 사람을 편하게 합니다.', c.me.talk],
   act:'이번 주에 고마운 사람 한 명에게 먼저 연락해 보세요.'}; }},
 
-{cat:'사람과 관계', q:'배우자와 잘 지내려면?', answer:c=>{ const s=c.male?2:3, R=c.rel(c.dayB,2), ch=R.some(x=>/충/.test(x)), hp=R.some(x=>/합/.test(x));
-  return {see:[['일지 (배우자 자리)',`${c.bn(c.dayB)}, ${c.name(c.dg)}`],['일지의 합과 충',R.join(', ')||'없음'],[`${G[s]} (전통에서 배우자로 보는 별)`,c.where(s)]],
+{cat:'사람과 관계', q:'배우자와 잘 지내려면?', answer:c=>{ const s=c.male?2:3, R=c.rel(2), ch=c.has(2,/충/), hy=c.has(2,/형/), hp=c.has(2,/합/), dh=c.links.filter(l=>l.stem&&l.pos.includes(2));
+  return {see:[['일지 (배우자 자리)',`${c.bn(c.dayB)}, ${c.name(c.dg)}`],['일지의 합·충·형과 일간의 합',[R,dh.map(l=>`일간이 ${l.pos.filter(j=>j!==2).map(j=>POS[j]+'간 '+S.STEMS[c.P[j].s])}(천간합)`).join(', ')].filter(Boolean).join(', ')||'없음'],[`${G[s]} (전통에서 배우자로 보는 별)`,c.where(s)]],
   head:KNOW.home[c.dg],
-  say:[ch?'배우자 자리에 충이 있습니다. 헤어진다는 뜻이 아니라 서로 움직임이 많고 생각이 부딪치기 쉽다는 뜻입니다. 각자의 시간과 공간이 있으면 오히려 편안합니다.':hp?'배우자 자리에 합이 있어 가까이 묶이는 정이 있습니다. 너무 당연하게 여기지 않는 것이 중요합니다.':'배우자 자리가 조용한 편이라 일상의 작은 습관이 관계를 지켜 줍니다.',
+  say:[ch?'배우자 자리에 충이 있습니다. 헤어진다는 뜻이 아니라 서로 움직임이 많고 생각이 부딪치기 쉽다는 뜻입니다. 각자의 시간과 공간이 있으면 오히려 편안합니다.':hy?'배우자 자리에 형이 있습니다. 서로 고쳐 주려다 잔소리가 되기 쉬우니, 고칠 점 하나보다 고마운 점 하나를 먼저 말해 보세요.':hp?'배우자 자리에 합이 있어 가까이 묶이는 정이 있습니다. 너무 당연하게 여기지 않는 것이 중요합니다.':'배우자 자리가 조용한 편이라 일상의 작은 습관이 관계를 지켜 줍니다.',
+    dh.length?'나 자신인 일간이 천간합을 하고 있어 가까운 사람에게 마음을 깊이 쏟습니다. 정이 깊은 장점을 살리되 나만의 시간도 남겨 두세요.':'',
     ['배우자의 별이 드러난 힘이 적은 편입니다. 마음이 없다는 뜻이 아니라 표현이 늦을 수 있다는 뜻이니 자주 말로 전하세요.','배우자의 별이 알맞게 있어 서로의 몫을 존중하기 좋습니다.','배우자의 별이 강해 상대의 영향이 큽니다. 맞추기만 하지 말고 내 바람도 부드럽게 말하세요.'][c.lv(s)]],
   act:'"나는 이럴 때 사랑받는다고 느껴요"를 서로 한 가지씩 말해 보세요.'}; }},
 
@@ -103,19 +120,19 @@ const list=[
     `${c.help.name} 기운의 활동(${c.help.hobby})에서 편안한 사람을 만나기 쉽습니다.`],
   act:'바라는 사람의 조건 대신, 함께 하고 싶은 하루를 글로 적어 보세요.'}; }},
 
-{cat:'사람과 관계', q:'자녀와의 관계는 어떤가요?', answer:c=>{ const s=c.male?3:1, h=c.P[3], ch=h&&CHUNG(h.b,c.dayB), hp=h&&HAP(h.b,c.dayB), g=h?c.gb(h.b)>>1:s;
-  return {see:[['시주 (자녀 자리)',c.hour],['일지와 시지',h?(ch?'충, 서로 다른 길':hp?'합, 가까이 묶임':'합과 충 없이 무난함'):'볼 수 없음'],[`${G[s]} (전통에서 자녀로 보는 별)`,c.where(s)]],
+{cat:'사람과 관계', q:'자녀와의 관계는 어떤가요?', answer:c=>{ const s=c.male?3:1, h=c.P[3], ch=h&&c.has(2,/충/,3), hy=h&&c.has(2,/형/,3), hp=h&&c.has(2,/합/,3), g=h?c.gb(h.b)>>1:s;
+  return {see:[['시주 (자녀 자리)',c.hour],['일지와 시지',h?([ch&&'충, 서로 다른 길',hy&&'형, 서로 다듬음',hp&&'합, 가까이 묶임'].filter(Boolean).join(' · ')||'합·충·형 없이 무난함'):'볼 수 없음'],[`${G[s]} (전통에서 자녀로 보는 별)`,c.where(s)]],
   head:['친구처럼 대등하게 대할 때 가까워집니다.','이야기를 나누고 함께 즐길 때 가까워집니다.','현실적인 도움을 주되 간섭은 줄일 때 가까워집니다.','기대를 조금 내려놓을 때 가까워집니다.','가르치기보다 들어 줄 때 가까워집니다.'][g],
-  say:[ch?'나와 자녀 자리가 충을 이룹니다. 성향이 달라 떨어져 있을 때 오히려 애틋할 수 있으니 다름을 인정해 주세요.':hp?'나와 자녀 자리가 합을 이룹니다. 정이 깊은 만큼 자녀의 독립을 응원하는 마음이 필요합니다.':h?'나와 자녀 자리가 부딪치지 않아 꾸준한 관심만으로도 관계가 이어집니다.':'시주가 없어 자녀의 별만으로 살폈습니다.',
+  say:[ch?'나와 자녀 자리가 충을 이룹니다. 성향이 달라 떨어져 있을 때 오히려 애틋할 수 있으니 다름을 인정해 주세요.':hy?'나와 자녀 자리가 형을 이룹니다. 잘되라고 하는 말이 지적으로 들리기 쉬우니 칭찬을 먼저 건네 주세요.':hp?'나와 자녀 자리가 합을 이룹니다. 정이 깊은 만큼 자녀의 독립을 응원하는 마음이 필요합니다.':h?'나와 자녀 자리가 부딪치지 않아 꾸준한 관심만으로도 관계가 이어집니다.':'시주가 없어 자녀의 별만으로 살폈습니다.',
     c.lv(s)===2?'자녀의 별이 강해 자녀 일에 마음을 많이 씁니다. 내 시간도 따로 챙기세요.':c.lv(s)===1?'자녀의 별이 알맞게 있어 거리 조절을 잘할 수 있습니다.':'자녀의 별이 적은 편입니다. 자녀 복이 없다는 뜻이 아니며, 표현을 조금 더 자주 하면 좋다는 뜻으로 읽습니다.'],
   act:'조언 대신 "요즘 뭐가 제일 재미있니?" 하고 한 번 물어보세요.'}; }},
 
-{cat:'사람과 관계', q:'부모·형제와는 어떤 인연인가요?', answer:c=>{ const y=c.P[0], m=c.P[1], a=c.lv(4), b=c.lv(0), ch=CHUNG(m.b,c.dayB);
+{cat:'사람과 관계', q:'부모·형제와는 어떤 인연인가요?', answer:c=>{ const y=c.P[0], m=c.P[1], a=c.lv(4), b=c.lv(0), ch=c.has(1,/충/,2), hy=c.has(1,/형/,2), hp=c.has(1,/합/,2);
   return {see:[['연주·월주 (집안과 부모 형제 자리)',`연주 ${c.name(c.god(y.s))}·${c.name(c.gb(y.b))}, 월주 ${c.name(c.god(m.s))}·${c.name(c.mg)}`],['인성 (돌봄을 준 별)',c.where(4)],['비겁 (형제의 별)',c.where(0)]],
   head:['스스로 일어선 힘이 큰 사람입니다.','받은 것과 스스로 이룬 것이 고루 있는 사람입니다.','돌봄과 가르침의 영향을 많이 받은 사람입니다.'][a],
   say:[['인성이 적은 편이라 기댈 곳을 스스로 만들어 온 모습으로 읽습니다. 이제는 도움을 받는 연습도 좋습니다.','인성이 알맞게 있어 부모에게 배운 것을 삶에서 쓸 줄 압니다.','인성이 많아 부모의 기대나 걱정도 크게 느꼈을 수 있습니다. 감사와 나의 선택은 따로 두어도 됩니다.'][a],
     ['형제의 별은 적은 편이라 각자 사는 모습에 가깝습니다. 먼저 안부를 전하면 관계가 이어집니다.','형제와는 서로 존중하는 거리가 어울립니다.','형제와 힘을 합치는 일도, 견주는 마음도 클 수 있습니다. 돈과 책임은 분명히 나누세요.'][b],
-    ch?'월지와 일지가 충이라 일찍 독립하거나 집안과 생각이 달랐을 수 있습니다. 그것이 나를 키운 힘이기도 합니다.':''],
+    ch?'월지와 일지가 충이라 일찍 독립하거나 집안과 생각이 달랐을 수 있습니다. 그것이 나를 키운 힘이기도 합니다.':hy?'월지와 일지가 형이라 집안의 기대와 내 뜻을 맞추느라 애썼을 수 있습니다. 그만큼 조율하는 힘이 자랐습니다.':hp?'월지와 일지가 합이라 집안이나 일터와 가까이 이어져 있습니다. 내 자리와 가족의 자리를 나누는 여유도 필요합니다.':''],
   act:'부모님께 물려받은 좋은 점 한 가지를 적어 보세요.'}; }},
 
 {cat:'사람과 관계', q:'말 때문에 생기는 갈등, 어떻게 줄일까요?', answer:c=>{ const f=c.r.gods[3], s=c.r.gods[2], k=c.lv(1);
@@ -168,10 +185,9 @@ const list=[
     `나에게 부족한 ${c.help.name}의 힘, 곧 ${c.help.power}을 가진 사람이 곁에 있으면 서로 보완이 됩니다.`, ys.length?`해로는 ${yl(ys)}에 귀인 글자가 들어옵니다.`:''],
   act:'지난 10년 동안 나를 도와준 사람 세 명을 떠올리고 감사 인사를 전해 보세요.'}; }},
 
-{cat:'운과 방향', q:'올해와 내년은 어떤 해인가요?', answer:c=>{ const one=y=>{ const p=c.yp(y), o=[]; c.P.forEach((q,i)=>{ if(!q) return; if(CHUNG(p.b,q.b)) o.push([i,'충']); if(HAP(p.b,q.b)) o.push([i,'합']); }); return {p,o,g:c.god(p.s)}; };
-  const A=one(c.Y), B=one(c.Y+1), area=['집안과 뿌리','일과 사회생활','나와 가까운 사람','자녀와 앞으로의 계획'], tx=o=>o.map(([i,k])=>`${POS[i]}지와 ${k}`).join(', ')||'합과 충 없음';
-  const line=(y,x)=>`${y}년은 ${S.GODS[x.g]}의 해입니다. ${KNOW.year[x.g]}${x.o.length?' '+x.o.map(([i,k])=>k==='충'?`${area[i]} 쪽에 변화가 생기기 쉬우니 여유를 두세요.`:`${area[i]} 쪽에 손잡을 일이 생기기 쉽습니다.`).join(' '):''}`;
-  return {see:[['일간과 강약 (받아들이는 그릇)',`${c.me.name}, ${c.st.name}`],['원국 지지와 올해',`${c.yn(c.Y)}: ${tx(A.o)}`],['원국 지지와 내년',`${c.yn(c.Y+1)}: ${tx(B.o)}`]],
+{cat:'운과 방향', q:'올해와 내년은 어떤 해인가요?', answer:c=>{ const one=y=>{ const p=c.yp(y); return {f:c.flow(p),g:c.god(p.s)}; }, A=one(c.Y), B=one(c.Y+1);
+  const line=(y,x)=>`${y}년은 ${S.GODS[x.g]}의 해입니다. ${KNOW.year[x.g]} ${x.f.say}`;
+  return {see:[['일간과 강약 (받아들이는 그릇)',`${c.me.name}, ${c.st.name}`],['원국이 올해와 맺는 관계',`${c.yn(c.Y)}: ${A.f.text}`],['원국이 내년과 맺는 관계',`${c.yn(c.Y+1)}: ${B.f.text}`]],
   head:A.g>>1===B.g>>1?`올해와 내년 모두 ${KNOW.groups[A.g>>1].title}이 주제입니다.`:`올해는 ${KNOW.groups[A.g>>1].title}, 내년은 ${KNOW.groups[B.g>>1].title}이 주제입니다.`, say:[line(c.Y,A),line(c.Y+1,B)],
   act:'올해 잘한 일 하나와 내년에 그만둘 일 하나를 정해 보세요.'}; }},
 

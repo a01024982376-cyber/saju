@@ -77,14 +77,45 @@ ul{margin:4px 0 12px;padding-left:22px}li{padding:2px 0}
 footer{max-width:820px;margin:0 auto;padding:22px 18px 50px}
 @media(max-width:420px){.pil{gap:5px}h1{font-size:28px}}
 @media print{:root{color-scheme:light}form,.back,.ask,.q:not([open]),#qa>h3,a[href="#qa"],.act,header .soft{display:none}section{padding:14px 0;break-inside:avoid}body{font-size:14px}.tile,.bars i{print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding-bottom:0}}
+/* ===== 휴대폰 화면: 입력 → 결과, 아래 탭으로 이동 ===== */
+.bar,#tabs,#demo,#sh{display:none}
+@media screen and (max-width:700px){
+ body{-webkit-tap-highlight-color:transparent}
+ header{padding-top:18px}
+ form{border:0;gap:18px;padding-bottom:10px}
+ .seg label{flex:1;justify-content:center}.seg #lpw{flex:none;padding:0 4px!important}
+ #nm{max-width:none}
+.mean{display:block;min-height:3em}.ymd{flex-wrap:nowrap}#m,#d,#y{width:0;flex:2}#y{flex:3}input[type=number],#h,#mi,#lon{min-height:54px;font-size:18px}
+ #h{flex:3}#mi{flex:2}#lon{width:100%}
+ button.go{width:100%;min-height:58px}
+ #demo{display:block;width:100%;margin-top:10px;border-color:transparent;font-weight:500}
+ [data-view=form] #out{display:none}
+ [data-view=result] header,[data-view=result] form{display:none}
+ [data-view=result] .bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px 18px}
+ .bar b{flex:1;font:900 19px/1.3 "Noto Serif KR",serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bar button{flex:none;min-height:44px;padding:4px 14px;font-size:15px}
+ [data-view=result] #tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ #tabs button{border:0;border-top:3px solid transparent;border-radius:0;min-height:62px;padding:4px 0;font-size:14px;line-height:1.35;font-weight:500;color:var(--soft)}
+ #tabs .han{display:block;font-size:21px;line-height:1.25}
+ #tabs [aria-current]{color:var(--su);border-top-color:var(--su);font-weight:700}
+ [data-view=result] footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ #out>section{display:none;padding:20px 0}
+ [data-tab=a] [data-t=a],[data-tab=b] [data-t=b],[data-tab=c] [data-t=c],[data-tab=d] [data-t=d],[data-tab=e] [data-t=e]{display:block!important}
+ .q summary{min-height:60px;line-height:1.45}
+ .ask,.act button{width:100%}
+ #sh:not([hidden]){display:block}
+ .goal>div{grid-template-columns:52px 1fr}
+ .goal label{grid-column:1/-1}.goal input{min-height:52px}
+}
 </style>
 </head>
-<body>
+<body data-view="form" data-tab="a">
 <header>
 <a href="../" class="back" style="display:inline-flex;align-items:center;min-height:44px;color:var(--su);text-decoration:none">← 사주 사이트로</a>
 <h1>나의 사주 풀이</h1>
 <p class="soft">태어난 날을 넣으면 타고난 성향과 강점, 앞으로의 방향을 살펴봅니다.</p>
 </header>
+<div class="bar"><b id="bt"></b><button type="button" id="edit">생일 바꾸기</button></div>
 <main>
 <form id="f" autocomplete="off" novalidate>
  <div class="two">
@@ -95,7 +126,7 @@ footer{max-width:820px;margin:0 auto;padding:22px 18px 50px}
  <div class="two">
   <fieldset><legend>생년월일</legend>
    <div class="row seg" style="margin-bottom:8px"><label><input type="radio" name="cal" value="s" id="cals" checked> 양력</label><label><input type="radio" name="cal" value="l" id="call"> 음력</label><label class="ck" id="lpw" hidden style="border:0;padding:0"><input type="checkbox" id="leap"> 윤달</label></div>
-   <div class="row"><input type="number" id="y" aria-label="태어난 해" inputmode="numeric" min="1920" max="2049" value="1990">년 <input type="number" id="m" aria-label="태어난 달" inputmode="numeric" min="1" max="12" value="5">월 <input type="number" id="d" aria-label="태어난 날" inputmode="numeric" min="1" max="31" value="15">일</div>
+   <div class="row ymd"><input type="number" id="y" aria-label="태어난 해" inputmode="numeric" min="1920" max="2049" value="1990">년 <input type="number" id="m" aria-label="태어난 달" inputmode="numeric" min="1" max="12" value="5">월 <input type="number" id="d" aria-label="태어난 날" inputmode="numeric" min="1" max="31" value="15">일</div>
   </fieldset>
   <fieldset><legend>태어난 시간</legend>
    <div class="row"><select id="h" aria-label="시"></select><select id="mi" aria-label="분"></select></div>
@@ -108,10 +139,11 @@ footer{max-width:820px;margin:0 auto;padding:22px 18px 50px}
   <div><span class="lab">밤 11시~자정 출생</span><label class="ck"><input type="checkbox" id="yaja"> 야자시 적용 (자정에 날이 바뀜)</label></div>
  </div></details>
  <p id="err" role="alert"></p>
- <div><button class="go" type="submit">풀이 보기</button></div>
+ <div><button class="go" type="submit">풀이 보기</button><button type="button" id="demo">예시 먼저 보기</button></div>
 </form>
 <div id="out" aria-live="polite" tabindex="-1" style="outline:0"></div>
 </main>
+<nav id="tabs" aria-label="풀이 화면 이동"></nav>
 <footer class="small soft">사주명리는 동아시아 전통의 상징 체계입니다. 이 풀이는 나를 돌아보는 참고 자료이며, 미래를 확정하거나 건강·법률·재정 판단을 대신하지 않습니다. 입력한 생년월일은 이 화면 안에서만 계산하고 어디에도 보내거나 저장하지 않습니다.</footer>
 
 <script src="engine.js?v=2"></script>
@@ -130,14 +162,18 @@ $('mi').innerHTML=[...Array(60).keys()].map(m=>`<option value="${m}">${m}분</op
 function pillars(r){
  const names=['연주','월주','일주','시주'], mean=['뿌리·어린 시절','사회·청년기','나·가까운 사람','결실·노년'];
  return `<div class="pil">${[3,2,1,0].map(i=>{const p=r.pillars[i];
-  if(!p) return `<div><b>${names[i]}</b>${mean[i]}<span class="tile x"><span class="han">?</span>모름</span><span class="tile x"><span class="han">?</span>모름</span></div>`;
-  return `<div class="${i===2?'me':''}"><b>${names[i]}</b>${mean[i]}
+  if(!p) return `<div><b>${names[i]}</b><span class="mean">${mean[i]}</span><span class="tile x"><span class="han">?</span>모름</span><span class="tile x"><span class="han">?</span>모름</span></div>`;
+  return `<div class="${i===2?'me':''}"><b>${names[i]}</b><span class="mean">${mean[i]}</span>
   <span class="tile ${cs(p.s)}"><span class="han">${S.STEMS[p.s]}</span>${S.STEM_KO[p.s]}${el(S.stemEl(p.s)).name}</span>${i===2?'나 (일간)':S.GODS[S.god(r.me,p.s)]}
   <span class="tile ${cb(p.b)}"><span class="han">${S.BRANCHES[p.b]}</span>${S.BRANCH_KO[p.b]}${el(S.branchEl[p.b]).name}</span>${S.GODS[S.god(r.me,S.mainStem(p.b))]}<br><span class="soft">지장간 ${S.HIDDEN[p.b].map(x=>S.STEMS[x[0]]).join('')}</span></div>`}).join('')}</div>`;
 }
 
 async function copy(s){try{await navigator.clipboard.writeText(s);return true}catch{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}}
 let last=null;
+// 휴대폰 화면 전환. 뒤로 가기를 누르면 입력 화면으로 돌아온다
+const phone=matchMedia('(max-width:700px)');
+function tab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(phone.matches)scrollTo(0,0)}
+function view(v){document.body.dataset.view=v;if(v==='result')tab('a');else scrollTo(0,0)}
 function render(r,name,sample,male){
  const me=K.stems[r.me], mel=S.stemEl(r.me), who=name?esc(name)+' 님':'나', M=r.pillars[1], D=r.pillars[2];
  const order=[0,1,2,3,4].sort((a,b)=>r.groups[b]-r.groups[a]), g1=K.groups[order[0]], g2=K.groups[order[1]], gl=K.groups[order[4]];
@@ -150,14 +186,14 @@ function render(r,name,sample,male){
  const ln=r.lunar, goals=[['일',g1.work,`가장 강한 ${g1.name}을 살리는 방향`],['배움',H.learn,`도움 되는 ${H.name}(${S.ELEMENTS[r.help]}) 기운을 채우는 방향`],['봉사',g2.give,`두 번째로 강한 ${g2.name}을 나누는 방향`],['취미',H.hobby,`${H.name}(${S.ELEMENTS[r.help]}) 기운을 생활에서 만나는 방향`]];
  const ctx=QNA.context(r,male,Y), ans=QNA.list.map(x=>x.answer(ctx));
  $('out').innerHTML=`
-<section>${sample?'<p class="small soft">아래는 강의자료의 가상 인물(양력 1990년 5월 15일 오전 10시) 예시입니다. 위에 생년월일을 넣으면 바뀝니다.</p>':''}
+<section data-t="a">${sample?'<p class="small soft">아래는 강의자료의 가상 인물(양력 1990년 5월 15일 오전 10시) 예시입니다. 생년월일을 넣으면 바뀝니다.</p>':''}
  <h2>${who==='나'?'나의':who+'의'} 여덟 글자</h2>
  <p class="small soft">양력 ${r.solar.y}년 ${r.solar.m}월 ${r.solar.d}일, 음력 ${ln.y}년 ${ln.leap?'윤':''}${ln.m}월 ${ln.d}일${r.clock?`, 계산에 쓴 시각 ${r.clock}`:''}</p>
  ${pillars(r)}
  <p><a href="#qa">자주 묻는 질문 20가지 바로 보기</a></p>
  ${r.notes.length?`<div class="note"><b>확인해 주세요</b>${r.notes.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
 </section>
-<section class="${cs(r.me)}"><h2>타고난 성향</h2>
+<section data-t="b" class="${cs(r.me)}"><h2>타고난 성향</h2>
  <p class="img">${me.img}</p>
  <p>${me.core}</p>
  <p>태어난 계절은 <b>${K.months[M.b]}</b>입니다. ${st.text}</p>
@@ -165,20 +201,20 @@ function render(r,name,sample,male){
  <h3>가까운 사람과 함께할 때</h3><p>${K.home[homeG]}</p>
  <p class="why">근거: 일간 ${S.STEMS[r.me]}(${me.name}), 월지 ${S.BRANCHES[M.b]}, 일지 ${S.BRANCHES[D.b]}(${S.GODS[homeG]}). ${st.name}, 나를 돕는 비겁과 인성이 ${pc(r.support)}</p>
 </section>
-<section><h2>오행의 분포</h2>
+<section data-t="a"><h2>오행의 분포</h2>
  <div class="bars">${[0,1,2,3,4].map(i=>`<span class="han ${el(i).key}">${S.ELEMENTS[i]} ${el(i).name}</span><span><i class="${el(i).key}" style="width:${r.power[i]/r.power[top]*100}%"></i></span><span>${pc(r.power[i])} · ${r.count[i]}글자</span>`).join('')}</div>
  <p><b>가장 많은 ${el(top).name}(${S.ELEMENTS[top]}), ${el(top).power}.</b> ${el(top).many}</p>
  ${none.map(i=>`<p><b>겉에 없는 ${el(i).name}(${S.ELEMENTS[i]}), ${el(i).power}.</b> ${el(i).none}${r.power[i]>0?' 지장간 속에는 들어 있어, 쓰려고 하면 꺼낼 수 있는 힘입니다.':''}</p>`).join('')}
  <p class="why">퍼센트는 글자 수에 계절(월지)의 비중과 지장간을 더해 셈한 세력입니다. 비중을 두는 방법은 유파마다 조금씩 다릅니다.</p>
 </section>
-<section><h2>나의 강점</h2>
+<section data-t="b"><h2>나의 강점</h2>
  <ul>${me.good.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h3>${g1.title}</h3><p>${g1.strong}${r.groups[order[0]]>=40?' '+g1.over:''}</p>
  <h3>${g2.title}</h3><p>${g2.strong}</p>
  <h3>강점을 더 빛내려면</h3><p>${me.care}</p><p>${gl.few}</p>
  <p class="why">근거: 일간을 뺀 십신 세력 ${order.map(i=>`${K.groups[i].name} ${pc(r.groups[i])}`).join(', ')}</p>
 </section>
-<section class="${H.key}"><h2>삶의 방향</h2>
+<section data-t="d" class="${H.key}"><h2>삶의 방향</h2>
  <p class="img">${H.name}(${S.ELEMENTS[r.help]})의 기운, ${H.power}을 가까이하면 좋습니다</p>
  <p>${K.why[r.why]} 생활에서는 이렇게 채워 보세요. ${H.life}.</p>
  <h3>10년마다 바뀌는 흐름 (대운)</h3>
@@ -187,7 +223,7 @@ function render(r,name,sample,male){
  ${yr(Y)}${yr(Y+1)}
  <p class="why">근거: 대운과 해의 천간이 일간 ${S.STEMS[r.me]}(${me.name})${batchim(me.name)?'과':'와'} 맺는 십신. 대운은 ${r.fwd?'순행':'역행'}하며, 시작 연도는 절기까지의 날수를 3으로 나눈 값이라 1년쯤 차이 날 수 있습니다.</p>
 </section>
-<section id="qa"><h2>자주 묻는 질문 20가지</h2>
+<section id="qa" data-t="c"><h2>자주 묻는 질문 20가지</h2>
  <p>질문을 누르면, 원국에서 먼저 볼 자리를 순서대로 살핀 뒤 답을 드립니다.</p>
  ${[...new Set(QNA.list.map(x=>x.cat))].map(cat=>`<h3>${cat}</h3>${QNA.list.map((x,i)=>{ if(x.cat!==cat) return ''; const a=ans[i];
   return `<details class="q"><summary><span>${i+1}</span>${x.q}</summary><div>
@@ -196,11 +232,11 @@ function render(r,name,sample,male){
    <div class="note"><b>해 볼 일</b><p>${a.act}</p></div>
    <button type="button" class="ask" data-i="${i}">이 질문을 AI에게 더 묻기 (복사)</button> <span class="small soft" role="status"></span></div></details>`}).join('')}`).join('')}
 </section>
-<section><h2>인생 후반전 목표표</h2>
+<section data-t="e"><h2>인생 후반전 목표표</h2>
  <p>사주가 건네는 제안은 참고만 하고, 선택은 ${who==='나'?'내가':who+'이'} 합니다. 마음이 가는 곳에 첫걸음을 적어 보세요.</p>
  <div class="goal">${goals.map(([a,b,c],i)=>`<div><b>${a}</b><span>${b}<br><span class="why">${c}</span></span><label for="g${i}">나의 첫걸음<input type="text" id="g${i}" maxlength="80"></label></div>`).join('')}</div>
  <div class="note"><b>나에게 던지는 질문</b><p>${me.ask}</p></div>
- <div class="act"><button type="button" id="pr">인쇄 또는 PDF 저장</button><button type="button" id="cp">AI 상담용 질문 복사</button></div>
+ <div class="act"><button type="button" id="pr">인쇄 또는 PDF 저장</button><button type="button" id="sh">풀이와 목표 공유하기</button><button type="button" id="cp">AI 상담용 질문 복사</button></div>
  <p class="small soft" id="cpm" role="status" style="margin-top:8px">복사한 글을 Claude 같은 AI에 붙여 넣으면 이어서 물어볼 수 있습니다. 이름과 생년월일은 넣지 않습니다.</p>
 </section>`;
  last=`당신은 중장년의 자기이해를 돕는 사주명리 상담자입니다. 아래 명식과 풀이 근거만 사용해 주세요. 명식을 새로 계산하지 말고, 미래를 단정하거나 겁주지 말고, 건강·법률·재정 판단은 하지 마세요. 쉬운 말과 자연 비유로 설명하고, 해석마다 근거를 밝히고, 마지막에 질문 하나를 해 주세요.
@@ -216,6 +252,9 @@ function render(r,name,sample,male){
 
 [질문] 나의 성향과 강점을 살려, 앞으로 일·배움·봉사·취미에서 어떤 방향을 잡으면 좋을까요?`;
  $('pr').onclick=()=>print();
+ $('bt').textContent=sample?'예시 풀이':(name?name+' 님의 사주':'나의 사주');
+ $('sh').hidden=!navigator.share;
+ $('sh').onclick=()=>navigator.share({title:'나의 사주 풀이',text:`[${name?name+' 님의 ':''}사주 풀이]\n${r.pillars.map((p,i)=>p?hj(p)+['년','월','일','시'][i]:'시 모름').join(' ')}\n\n성향: ${me.img}. ${me.core}\n강점: ${me.good.join(', ')}\n방향: ${H.name} 기운, ${H.power}\n\n인생 후반전 목표표\n${goals.map(([a,b],i)=>`${a}: ${$('g'+i).value.trim()||b}`).join('\n')}\n\n${me.ask}`}).catch(()=>{});
  document.querySelectorAll('.ask').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.i,a=ans[i]; const t=last.split('[질문]')[0]+`[이 질문에서 먼저 볼 원국 요소]\n${a.see.map(([k,v],n)=>`${n+1}. ${k}: ${v}`).join('\n')}\n[기본 풀이] ${a.head} ${a.say.filter(Boolean).join(' ')}\n\n[질문] ${QNA.list[i].q} 위 요소를 순서대로 먼저 살핀 뒤 답해 주세요.`;
   b.nextElementSibling.textContent=await copy(t)?'복사했습니다. AI 대화창에 붙여 넣으세요.':'복사하지 못했습니다. 다른 브라우저에서 다시 눌러 주세요.'; });
  $('cp').onclick=async()=>{const ok=await copy(last);
@@ -232,12 +271,19 @@ function run(sample){
   const unk=$('unk').checked, lunar=$('call').checked, male=$('sexm').checked;
   const r=S.build({y,m,d,h:unk?null:+$('h').value,mi:+$('mi').value,lunar,leap:lunar&&$('leap').checked,male,lon:$('lon').value===''?null:+$('lon').value,yaja:$('yaja').checked});
   render(r,$('nm').value.trim(),sample,male);
-  if(!sample){$('out').scrollIntoView({block:'start'});$('out').focus({preventScroll:true})}
+  if(!sample){if(phone.matches){history.pushState({r:1},'');view('result')}else $('out').scrollIntoView({block:'start'});$('out').focus({preventScroll:true})}
  }catch(e){$('err').textContent=e.message;$('out').innerHTML=''}
 }
 const sync=()=>{$('lpw').hidden=!$('call').checked;$('h').disabled=$('mi').disabled=$('unk').checked};
 $('f').addEventListener('change',sync);
 $('f').addEventListener('submit',e=>{e.preventDefault();run(false)});
+$('tabs').innerHTML=[['a','命','사주'],['b','性','성향'],['c','問','질문'],['d','運','흐름'],['e','志','목표']].map(([t,h,n])=>`<button type="button" data-go="${t}"><span class="han" aria-hidden="true">${h}</span>${n}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.go)});
+$('out').addEventListener('click',e=>{if(phone.matches&&e.target.closest('a[href="#qa"]')){e.preventDefault();tab('c')}});
+$('edit').onclick=()=>history.back();
+$('demo').onclick=()=>{run(true);history.pushState({r:1},'');view('result')};
+addEventListener('popstate',e=>view(e.state?'result':'form'));
+history.replaceState(null,'');
 sync();run(true);
 }
 </script>

@@ -156,9 +156,10 @@ footer{max-width:820px;margin:0 auto;padding:22px 18px 50px}
 <nav id="tabs" aria-label="풀이 화면 이동"></nav>
 <footer class="small soft">사주명리는 동아시아 전통의 상징 체계입니다. 이 풀이는 나를 돌아보는 참고 자료이며, 미래를 확정하거나 건강·법률·재정 판단을 대신하지 않습니다. 입력한 생년월일은 이 화면 안에서만 계산하고 어디에도 보내거나 저장하지 않습니다.</footer>
 
-<script src="engine.js?v=4"></script>
-<script src="knowledge.js?v=4"></script>
-<script src="questions.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="knowledge.js?v=5"></script>
+<script src="ilju.js?v=5"></script>
+<script src="questions.js?v=5"></script>
 <script>
 {
 const S=Saju, K=KNOW, $=id=>document.getElementById(id);
@@ -194,7 +195,7 @@ function render(r,name,sample,male){
  const gOf=s=>S.god(r.me,s), gr=s=>K.groups[gOf(s)>>1];
  const yr=y=>{const p=S.yearPillar(y);return `<h3>${y}년 ${ko(p)}년 <span class="soft">(${S.GODS[gOf(p.s)]})</span></h3><p>${K.year[gOf(p.s)]} ${ctx.flow(p).say}</p><p class="why">원국과의 관계: ${ctx.flow(p).text}</p>`};
  const ln=r.lunar, goals=[['일',g1.work,`가장 강한 ${g1.name}을 살리는 방향`],['배움',H.learn,`도움 되는 ${H.name}(${S.ELEMENTS[r.help]}) 기운을 채우는 방향`],['봉사',g2.give,`두 번째로 강한 ${g2.name}을 나누는 방향`],['취미',H.hobby,`${H.name}(${S.ELEMENTS[r.help]}) 기운을 생활에서 만나는 방향`]];
- const ctx=QNA.context(r,male,Y), ans=QNA.list.map(x=>x.answer(ctx));
+ const ctx=QNA.context(r,male,Y), ans=QNA.list.map(x=>x.answer(ctx)), I=ILJU.read(r);
  $('out').innerHTML=`
 <section data-t="a">${sample?'<p class="small soft">아래는 강의자료의 가상 인물(양력 1990년 5월 15일 오전 10시) 예시입니다. 생년월일을 넣으면 바뀝니다.</p>':''}
  <h2>${who==='나'?'나의':who+'의'} 여덟 글자</h2>
@@ -210,6 +211,18 @@ function render(r,name,sample,male){
  <h3>말하고 어울리는 방식</h3><p>${me.talk}</p>
  <h3>가까운 사람과 함께할 때</h3><p>${K.home[homeG]}</p>
  <p class="why">근거: 일간 ${S.STEMS[r.me]}(${me.name}), 월지 ${S.BRANCHES[M.b]}, 일지 ${S.BRANCHES[D.b]}(${S.GODS[homeG]}). ${st.name}, 나를 돕는 비겁과 인성이 ${pc(r.support)}</p>
+</section>
+<section data-t="b" class="${cs(r.me)}"><h2>일주로 본 나, ${I.name}일주</h2>
+ <p class="img">${I.img}</p>
+ <p>${I.core}</p>
+ <h3>살필 점</h3><p>${I.care}</p>
+ <h3>가까운 사람과</h3><p>${I.near}</p>
+ <h3>일지에 놓인 기운, ${I.st[0]} <span class="soft">${I.st[1]}</span></h3><p>${I.st[2]}</p>
+ ${I.marks.map(m=>`<p><b>${m[0]}</b> ${m[1]}</p>`).join('')}
+ <div class="note"><b>원국 전체와 맞대어 보기 (네 가지 중 ${I.same}가지 일치)</b>
+ ${I.checks.map(([k,v,t])=>`<p><b>${v===null?'중립':v?'일치':'다름'}</b> · ${k}: ${t}</p>`).join('')}
+ <p><b>${I.verdict}</b></p></div>
+ <p class="why">근거: 일주 ${I.hj}, 일지 십신 ${S.GODS[I.g]}, 지장간 ${S.HIDDEN[D.b].map(x=>S.STEMS[x[0]]).join('')}, 십이운성 ${I.st[0]}, 공망 ${I.gm.map(b=>S.BRANCHES[b]).join('')}${I.gmAt.length?`(${I.gmAt.join(', ')}에 있음)`:'(원국에 없음)'}. 일주는 여덟 글자 가운데 두 글자이고 60가지뿐이라, 같은 일주라도 태어난 달과 시에 따라 풀이가 달라집니다. 음간의 십이운성은 유파마다 보는 법이 다릅니다.</p>
 </section>
 <section data-t="a"><h2>오행의 분포</h2>
  <div class="bars">${[0,1,2,3,4].map(i=>`<span class="han ${el(i).key}">${S.ELEMENTS[i]} ${el(i).name}</span><span><i class="${el(i).key}" style="width:${r.power[i]/r.power[top]*100}%"></i></span><span>${pc(r.power[i])} · ${r.count[i]}글자</span>`).join('')}</div>
@@ -260,6 +273,7 @@ function render(r,name,sample,male){
 
 [명식] 연 ${hj(r.pillars[0])}, 월 ${hj(M)}, 일 ${hj(D)}, 시 ${r.pillars[3]?hj(r.pillars[3]):'모름'} (${male?'남성':'여성'})
 [일간] ${S.STEMS[r.me]} ${me.name}: ${me.img}. ${me.core}
+[일주] ${I.hj} ${I.name}: ${I.img}. ${I.core} 십이운성 ${I.st[0]}. 원국과 견준 결과: ${I.verdict}
 [오행 세력] ${[0,1,2,3,4].map(i=>S.ELEMENTS[i]+' '+pc(r.power[i])).join(', ')}
 [십신 세력] ${order.map(i=>K.groups[i].name+' '+pc(r.groups[i])).join(', ')}
 [글자 관계] ${ctx.links.map(l=>l.pos.map(i=>'연월일시'[i]+(l.stem?'간 '+S.STEMS[r.pillars[i].s]:'지 '+S.BRANCHES[r.pillars[i].b])).join('·')+' '+l.type).join(', ')||'두드러진 합·충·형 없음'}

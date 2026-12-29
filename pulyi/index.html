@@ -48,6 +48,12 @@ button{font:inherit;font-weight:700;min-height:52px;padding:6px 22px;border-radi
 button.go{background:var(--su);color:var(--bg);font-size:19px}
 #err{color:var(--hwa);font-weight:700;margin:0}
 #err:empty{display:none}
+.svrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.svrow p{margin:0}.svrow p:empty{display:none}
+@media screen and (max-width:700px){#sv{width:100%;min-height:54px}[data-view=result] .saved{display:none}}
+.saved{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.sv:first-of-type{border-top:0}.sv b{font-size:18px}
+.svb{display:flex;gap:6px}.svb button{min-height:44px;padding:4px 14px;font-size:15px}
 summary{cursor:pointer;min-height:44px;display:list-item;padding:8px 0;font-weight:500}
 
 section{padding:30px 0;border-bottom:1px solid var(--line)}
@@ -150,11 +156,13 @@ footer{max-width:820px;margin:0 auto;padding:22px 18px 50px}
  </div></details>
  <p id="err" role="alert"></p>
  <div><button class="go" type="submit">풀이 보기</button><button type="button" id="demo">예시 먼저 보기</button></div>
+ <div class="svrow"><button type="button" id="sv">이 생년월일 저장하기</button><p id="svm" class="small soft" role="status"></p></div>
+ <div id="saved" class="saved"></div>
 </form>
 <div id="out" aria-live="polite" tabindex="-1" style="outline:0"></div>
 </main>
 <nav id="tabs" aria-label="풀이 화면 이동"></nav>
-<footer class="small soft">사주명리는 동아시아 전통의 상징 체계입니다. 이 풀이는 나를 돌아보는 참고 자료이며, 미래를 확정하거나 건강·법률·재정 판단을 대신하지 않습니다. 입력한 생년월일은 이 화면 안에서만 계산하고 어디에도 보내거나 저장하지 않습니다.</footer>
+<footer class="small soft">사주명리는 동아시아 전통의 상징 체계입니다. 이 풀이는 나를 돌아보는 참고 자료이며, 미래를 확정하거나 건강·법률·재정 판단을 대신하지 않습니다. 입력한 생년월일은 이 화면 안에서만 계산하고 어디에도 보내지 않습니다. "저장하기"를 누른 경우에만 이 기기의 브라우저에 저장됩니다.</footer>
 
 <script src="engine.js?v=5"></script>
 <script src="knowledge.js?v=5"></script>
@@ -293,6 +301,45 @@ function render(r,name,sample,male){
   $('cpm').textContent=ok?'복사했습니다. AI 대화창에 붙여 넣으세요.':'복사하지 못했습니다. 다른 브라우저에서 열어 다시 눌러 주세요.'};
 }
 
+/* ===== 생년월일 저장: 이 기기 브라우저(localStorage 'saju-births')에만 둔다. 학습방 사주분석실습실도 같은 목록을 읽는다 ===== */
+const BK='saju-births';
+const births=()=>{try{return JSON.parse(localStorage.getItem(BK)||'[]')}catch{return[]}};
+const putBirths=a=>{try{localStorage.setItem(BK,JSON.stringify(a));return true}catch{return false}};
+const bDesc=b=>`${b.lunar?'음력':'양력'}${b.leap?'(윤달)':''} ${b.y}년 ${b.m}월 ${b.d}일 · ${b.unk?'시간 모름':(b.h<12?'오전 ':'오후 ')+(b.h%12||12)+'시 '+(b.mi?b.mi+'분':'')} · ${b.male?'남성':'여성'}`;
+function readForm(){
+ const v=id=>$(id).value.trim()===''?NaN:Number($(id).value), y=v('y'),m=v('m'),d=v('d');
+ if(!Number.isInteger(y)||y<1920||y>2049) throw Error('태어난 해를 1920년부터 2049년 사이의 네 자리 숫자로 넣어 주세요.');
+ if(!Number.isInteger(m)||m<1||m>12) throw Error('태어난 달을 1부터 12 사이로 넣어 주세요.');
+ if(!Number.isInteger(d)||d<1||d>31) throw Error('태어난 날을 1부터 31 사이로 넣어 주세요.');
+ const lunar=$('call').checked;
+ return {nm:$('nm').value.trim(),y,m,d,lunar,leap:lunar&&$('leap').checked,male:$('sexm').checked,unk:$('unk').checked,h:+$('h').value,mi:+$('mi').value,lon:$('lon').value,yaja:$('yaja').checked};
+}
+function savedList(){
+ const a=births();
+ $('saved').innerHTML=a.length?`<h3 style="margin:0 0 6px">저장한 생년월일 (${a.length})</h3>`+a.map(b=>`<div class="sv"><div><b>${esc(b.nm||'이름 없음')}</b> <span class="soft">${esc(b.ilju||'')}${b.ilju?' 일주':''}</span><br><span class="small">${esc(bDesc(b))}</span></div><div class="svb"><button type="button" data-load="${b.id}">불러와 풀이 보기</button><button type="button" data-del="${b.id}">지우기</button></div></div>`).join(''):'<p class="small soft" style="margin:0">저장한 생년월일이 없습니다. 위에 넣고 "이 생년월일 저장하기"를 누르면 여기에 모입니다.</p>';
+}
+function loadBirth(b){
+ $('nm').value=b.nm||'';$(b.male?'sexm':'sexf').checked=true;$(b.lunar?'call':'cals').checked=true;$('leap').checked=!!b.leap;
+ $('y').value=b.y;$('m').value=b.m;$('d').value=b.d;$('unk').checked=!!b.unk;$('h').value=b.h;$('mi').value=b.mi;$('lon').value=b.lon;$('yaja').checked=!!b.yaja;
+ sync();run(false);
+}
+$('sv').onclick=()=>{
+ $('err').textContent='';
+ try{
+  const b=readForm(), r=S.build({y:b.y,m:b.m,d:b.d,h:b.unk?null:b.h,mi:b.mi,lunar:b.lunar,leap:b.leap,male:b.male,lon:b.lon===''?null:+b.lon,yaja:b.yaja});
+  b.ilju=ko(r.pillars[2]); b.me=r.me; b.saved=new Date().toISOString().slice(0,10);
+  const a=births(), same=a.find(x=>x.nm===b.nm&&x.y===b.y&&x.m===b.m&&x.d===b.d&&x.lunar===b.lunar&&x.h===b.h&&x.mi===b.mi&&x.unk===b.unk&&x.male===b.male);
+  if(same){Object.assign(same,b)} else {b.id=String(Date.now());a.unshift(b)}
+  $('svm').textContent=putBirths(a)?(same?'이미 저장된 생년월일이라 새 내용으로 고쳤습니다.':`저장했습니다: ${b.nm||'이름 없음'} (${b.ilju} 일주)`):'저장하지 못했습니다. 브라우저 설정에서 저장 공간을 허용해 주세요.';
+  savedList();
+ }catch(e){$('err').textContent=e.message}
+};
+$('saved').onclick=e=>{
+ const l=e.target.closest('[data-load]'), dl=e.target.closest('[data-del]'), a=births();
+ if(l){const b=a.find(x=>x.id===l.dataset.load);if(b)loadBirth(b)}
+ if(dl){const b=a.find(x=>x.id===dl.dataset.del);if(b&&confirm(`${b.nm||'이름 없음'} (${bDesc(b)})을 목록에서 지울까요?`)){putBirths(a.filter(x=>x!==b));savedList()}}
+};
+
 function run(sample){
  $('err').textContent='';
  const v=id=>$(id).value.trim()===''?NaN:Number($(id).value), y=v('y'),m=v('m'),d=v('d');
@@ -316,7 +363,9 @@ $('edit').onclick=()=>history.back();
 $('demo').onclick=()=>{run(true);history.pushState({r:1},'');view('result')};
 addEventListener('popstate',e=>view(e.state?'result':'form'));
 history.replaceState(null,'');
-sync();run(true);
+sync();savedList();
+{const id=(location.hash.match(/^#b=(\w+)/)||[])[1], b=id&&births().find(x=>x.id===id);
+ if(b){history.replaceState(null,'',location.pathname+location.search);run(true);loadBirth(b)}else run(true)}
 }
 </script>
 </body>

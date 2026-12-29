@@ -207,6 +207,7 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
   </div>
   <h3 style="margin-top:20px">내 사주로 실습하기</h3>
   <a class="link" href="https://a01024982376-cyber.github.io/saju/pulyi/">나의 사주 풀이: 생년월일로 명식 세우기 →</a>
+  <div class="card" id="births"></div>
   <a class="link" href="https://a01024982376-cyber.github.io/saju/tamgu/">자기탐구 노트: 내 사주를 적으며 공부하기 →</a>
 </section>
 
@@ -625,6 +626,7 @@ function route(){
   if(view==='home')roomCards();
   if(view==='basic')lessonList();
   if(view==='lesson')showLesson(arg);
+  if(view==='practice')birthsBox();
   if(view==='quiz'){qCounts();if(qMode==='review')newQuiz()}
   if(view==='note')showNote();
   window.scrollTo(0,0);
@@ -1402,6 +1404,16 @@ function ssTable(){
   $('#ssTable').innerHTML=`<table><tr><th>천간</th><th>십신</th><th>지지</th><th>십신</th></tr>${R(0,12).map(i=>`<tr>${i<10?`<td>${el(S[i]+' '+SH[i],sEl(i))}</td><td>${i===me?'<b>나(일간)</b>':sipsin(me,i)}</td>`:'<td></td><td></td>'}<td>${el(B[i]+' '+BH[i],bElArr[i])}</td><td>${sipsin(me,S.indexOf(MAIN[i]))}</td></tr>`).join('')}</table>`;
 }
 $('#dayStem').onchange=ssTable; ssTable();
+/* 나의 사주 풀이에서 저장한 생년월일 (같은 사이트의 localStorage 'saju-births') */
+const PU='https://a01024982376-cyber.github.io/saju/pulyi/';
+const escB=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function birthsBox(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('saju-births')||'[]')}catch(e){}
+  const tm=b=>b.unk?'시간 모름':`${b.h<12?'오전':'오후'} ${b.h%12||12}시${b.mi?' '+b.mi+'분':''}`;
+  $('#births').innerHTML=`<b>저장한 생년월일${a.length?` (${a.length})`:''}</b>`+(a.length?a.map(b=>`<div class="entry"><b>${escB(b.nm||'이름 없음')}</b><div class="meta"><span>${b.lunar?'음력':'양력'}${b.leap?'(윤달)':''} ${b.y}.${b.m}.${b.d} · ${tm(b)} · ${b.male?'남성':'여성'}</span>${b.ilju?`<span class="tagb">${escB(b.ilju)} 일주</span>`:''}</div><div class="act">${Number.isInteger(b.me)?`<button data-bme="${b.me}">일간 ${S[b.me]}${EN[sEl(b.me)]}로 십신 표 보기</button>`:''}<a class="btn" style="flex:none;min-height:36px;font-size:14px;border-radius:99px;padding:0 12px" href="${PU}#b=${encodeURIComponent(b.id)}">풀이 보기</a></div></div>`).join(''):`<p class="note" style="margin:6px 0 0">아직 저장한 생년월일이 없습니다. 나의 사주 풀이에서 생년월일을 넣고 <b>이 생년월일 저장하기</b>를 누르면 여기에 나타납니다. 가족과 지인의 생년월일도 여러 개 저장할 수 있습니다.</p>`);
+}
+$('#births').onclick=e=>{const b=e.target.closest('[data-bme]');if(!b)return;$('#dayStem').value=b.dataset.bme;ssTable();$('#dayStem').scrollIntoView({behavior:'smooth',block:'center'})};
+birthsBox();addEventListener('focus',birthsBox);addEventListener('pageshow',birthsBox);
 
 /* ---------- 나만의 명리학: 진도 ---------- */
 function showNote(){

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4f91">
+<title>명리학 학습방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap">
+<style>
+/* 명리학 학습방: 첫 화면에서 방을 고르면 그 방으로 들어간다. 학습도우미는 어느 방에서나 아래 단추로 부른다. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d21,#eceae5);--soft:light-dark(#5c6068,#a7abb2);--line:light-dark(#e3e1dc,#2c3036);--panel:light-dark(#f5f4f0,#1b1e23);
+--c1:light-dark(#1d4f91,#78a8ee);--ok:light-dark(#2f7a45,#6cc287);--ng:light-dark(#c8361d,#ff7a5c);
+--mok:light-dark(#2f7a45,#5fb87a);--hwa:light-dark(#c8361d,#ef6a4f);--to:light-dark(#a87414,#d9a441);--geum:light-dark(#6b6f78,#b4bac4);--su:light-dark(#1d4f91,#6c9ee6);
+--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.3;margin:0}
+a{color:var(--c1)}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;min-height:58px}
+.bar h1{font-size:20px;flex:1}
+.bar .back{border:0;background:none;min-height:44px;padding:0 10px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bar .home{font-size:14px;color:var(--soft);text-decoration:none;padding:0 8px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:12px 16px calc(110px + var(--sb))}
+.intro{color:var(--soft);font-size:15px;margin:6px 0 14px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.room{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-top:5px solid var(--rc);border-radius:12px;background:var(--panel);padding:14px 14px 12px;cursor:pointer;min-height:132px}
+.room:active{background:color-mix(in srgb,var(--rc) 12%,var(--panel))}
+.room .n{font-size:13px;font-weight:700;color:var(--rc)}
+.room b{font-family:"Noto Serif KR",serif;font-size:19px;line-height:1.3}
+.room span{font-size:14px;color:var(--soft);line-height:1.5}
+.room em{font-style:normal;font-size:13px;font-weight:700;color:var(--rc);margin-top:auto}
+.room.wide{grid-column:1/-1;min-height:0}
+section[data-view]{display:none}
+section[data-view].on{display:block}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:12px 0}
+.list{display:grid;gap:8px;margin:10px 0}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 14px;min-height:56px;cursor:pointer}
+.item .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:15px}
+.item.done .no{background:var(--ok);color:#fff}
+.item b{display:block;font-size:17px}
+.item small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+.lesson h2{font-size:24px;margin:6px 0 2px}
+.lesson .sub{color:var(--soft);font-size:15px;margin:0 0 10px}
+.lesson h3{font-size:18px;margin:20px 0 6px;color:var(--c1)}
+.lesson p{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;line-height:1.4}
+th{background:var(--panel)}
+.tw{overflow-x:auto}
+.e-mok{color:var(--mok);font-weight:700}.e-hwa{color:var(--hwa);font-weight:700}.e-to{color:var(--to);font-weight:700}.e-geum{color:var(--geum);font-weight:700}.e-su{color:var(--su);font-weight:700}
+.sum{border-left:4px solid var(--c1);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:18px 0}
+.sum b{display:block;color:var(--c1)}
+.sum ul{margin:4px 0 0;padding-left:20px}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;padding:6px 10px;font-size:16px}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--ng);border-color:var(--ng);color:#fff}
+.fb{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.btn{flex:1 1 140px;min-height:50px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font-weight:700;font-size:16px;padding:6px 12px;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink)}
+.btn.pri{background:var(--c1);border-color:var(--c1);color:var(--bg)}
+.btn:disabled{opacity:.4}
+.link{display:flex;align-items:center;min-height:52px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--c1);font-weight:700;text-decoration:none;margin:8px 0}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:var(--panel)}
+.stat b{display:block;font-size:26px;font-family:"Noto Serif KR",serif}
+.stat span{font-size:13px;color:var(--soft)}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;line-height:1.7}
+select{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 10px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:4px 14px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+
+/* 학습도우미 */
+.fab{position:fixed;right:16px;bottom:calc(16px + var(--sb));z-index:30;min-height:56px;padding:0 22px;border:0;border-radius:99px;background:var(--c1);color:var(--bg);font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.help{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease;visibility:hidden}
+.help.on{transform:none;visibility:visible}
+@media (min-width:900px){.help{left:auto;width:440px;border-left:1px solid var(--line);transform:translateX(100%)}.help.on{transform:none}}
+.help .hbar{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid var(--line)}
+.help .hbar b{flex:1;font-size:18px;font-family:"Noto Serif KR",serif}
+.help .hbar button{border:0;background:none;min-height:44px;padding:0 10px;font-weight:700;cursor:pointer;font-size:15px}
+.mode{font-size:13px;color:var(--soft);padding:6px 14px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px}
+.m{margin:0 0 12px;max-width:92%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.m.me{margin-left:auto;background:var(--c1);color:var(--bg);border-bottom-right-radius:4px}
+.m.bot{background:var(--panel);border-bottom-left-radius:4px}
+.m.bot small{display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
+.m.bot .go{display:inline-block;margin-top:6px;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:4px 12px;font-size:14px;cursor:pointer}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 0;scrollbar-width:none}
+.sugg::-webkit-scrollbar{display:none}
+.sugg .chip{flex:none;white-space:nowrap}
+.ask{display:flex;gap:8px;padding:8px 12px calc(10px + var(--sb));border-top:1px solid var(--line)}
+.ask textarea{min-height:48px;height:48px;max-height:140px;resize:none;flex:1}
+.ask button{flex:none;min-width:72px;border:0;border-radius:10px;background:var(--c1);color:var(--bg);font-weight:700;cursor:pointer}
+.set{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel);display:none}
+.set.on{display:block}
+.set input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:15px;margin:6px 0}
+@media print{.fab,.help{display:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button class="back" id="back" hidden>← 뒤로</button>
+  <h1 id="ttl">명리학 학습방</h1>
+  <a class="home" href="https://a01024982376-cyber.github.io/saju/">사이트 처음</a>
+</header>
+
+<main>
+<!-- 첫 화면: 방 고르기 -->
+<section data-view="home">
+  <p class="intro">들어갈 방을 누르세요. 모르는 것이 생기면 어느 방에서든 오른쪽 아래 <b>질문하기</b>를 누르면 학습도우미가 답합니다.</p>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<!-- 1. 기초이론학습실 -->
+<section data-view="basic">
+  <p class="intro">음양에서 대운까지 열세 단원입니다. 차례대로 읽고, 단원 끝의 확인 문제를 풀면 완료로 표시됩니다.</p>
+  <div class="list" id="lessonList"></div>
+</section>
+<section data-view="lesson" class="lesson" id="lessonView"></section>
+
+<!-- 2. 문제풀이실 -->
+<section data-view="quiz">
+  <p class="intro">기초이론에서 문제가 무작위로 나옵니다. 범위를 고르고 풀어 보세요.</p>
+  <div class="chips" id="quizKinds"></div>
+  <div id="quizBox"></div>
+  <div class="btns"><button class="btn pri" id="quizNext">다음 문제</button></div>
+  <p class="note" id="quizScore"></p>
+</section>
+
+<!-- 3. 명식실습실 -->
+<section data-view="practice">
+  <p class="intro">일간(나)을 고르면 다른 글자가 나에게 어떤 십신인지 표로 보여 줍니다. 내 사주의 여덟 글자를 하나씩 맞춰 보세요.</p>
+  <div class="card">
+    <label>일간 고르기 <select id="dayStem"></select></label>
+    <div class="tw" id="ssTable"></div>
+    <p class="note">지지는 본기(가장 힘센 지장간)를 기준으로 했습니다.</p>
+  </div>
+  <h3 style="margin-top:20px">내 사주로 실습하기</h3>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/pulyi/">나의 사주 풀이: 생년월일로 명식 세우기 →</a>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/tamgu/">자기탐구 노트: 내 사주를 적으며 공부하기 →</a>
+</section>
+
+<!-- 4. 고전강독실 -->
+<section data-view="gojeon">
+  <p class="intro">기초를 마치면 고전으로 넘어갑니다. 원문과 우리말 번역이 함께 있습니다.</p>
+  <div class="card"><b>자평진전(子平眞詮)</b><p>청나라 심효첨. 월지를 기준으로 격국과 용신을 잡는 법의 교과서입니다. 기초이론 12단원(격국)을 마친 뒤 읽으면 좋습니다.</p></div>
+  <div class="card"><b>적천수(滴天髓)</b><p>짧은 시구에 명리의 원리를 담은 책입니다. 오행의 기운이 흐르고 막히는 이치, 강약과 순역을 다룹니다.</p></div>
+  <div class="card"><b>궁통보감(窮通寶鑑)</b><p>열 개 일간이 열두 달 각각에 태어났을 때 무엇이 필요한지(조후)를 정리한 책입니다. 내 일간과 태어난 달부터 찾아 읽으세요.</p></div>
+  <div class="card"><b>삼명통회(三命通會) 일주론</b><p>명나라 만민영. 육십 일주 하나하나의 성격과 태어난 시간별 풀이입니다.</p></div>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/gojeon/">명리 고전 원문 읽으러 가기 →</a>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/terms/">명리 용어사전 →</a>
+</section>
+
+<!-- 5. 낭송실 -->
+<section data-view="nangsong">
+  <p class="intro">오행별로 고른 고전 구절을 소리 내어 읽는 방입니다. 내 사주에 부족한 기운의 구절을 골라 읽어 보세요.</p>
+  <div class="card"><p><span class="e-mok">목</span>: 뻗어 나가는 힘, 시작하는 힘 · <span class="e-hwa">화</span>: 드러내고 표현하는 힘 · <span class="e-to">토</span>: 품고 중재하는 힘 · <span class="e-geum">금</span>: 결단하고 정리하는 힘 · <span class="e-su">수</span>: 깊이 생각하고 모으는 힘</p></div>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/nangsong/">오행 고전 낭송 방으로 가기 →</a>
+  <a class="link" href="https://a01024982376-cyber.github.io/saju/dongyang/">동양학 강의: 도학과 술학, 사주학의 역사 →</a>
+</section>
+
+<!-- 6. 학습노트 -->
+<section data-view="note">
+  <div class="stat">
+    <div><b id="stDone">0</b><span>마친 단원 / 13</span></div>
+    <div><b id="stQuiz">0</b><span>푼 문제</span></div>
+    <div><b id="stRate">-</b><span>정답률</span></div>
+  </div>
+  <div class="btns"><button class="btn pri" id="goNext">이어서 공부하기</button></div>
+  <h3>메모</h3>
+  <p class="note">이 휴대폰 브라우저에만 저장됩니다.</p>
+  <textarea id="memo" placeholder="외울 것, 궁금한 것, 내 사주에서 발견한 것을 적어 두세요."></textarea>
+  <div class="btns"><button class="btn" id="resetAll">학습 기록 지우기</button></div>
+</section>
+</main>
+
+<!-- 학습도우미 -->
+<button class="fab" id="fab">질문하기</button>
+<div class="help" id="help" role="dialog" aria-label="학습도우미">
+  <div class="hbar"><b>학습도우미</b><button id="hSet">AI 설정</button><button id="hClear">새 대화</button><button id="hClose">닫기 ✕</button></div>
+  <div class="set" id="setBox">
+    <b>AI 답변 켜기 (선택)</b>
+    <p class="note" style="margin:4px 0">기본 상태에서는 이 학습방의 단원과 용어사전 114개에서 답을 찾아 줍니다. Anthropic API 키를 넣으면 Claude가 질문에 직접 답합니다. 키는 이 기기의 브라우저에만 저장되고 Anthropic 서버로만 보내지며, 질문할 때마다 사용량만큼 요금이 나갑니다. 키는 platform.claude.com의 API Keys 메뉴에서 만들 수 있습니다.</p>
+    <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-로 시작하는 API 키">
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" id="keySave">저장</button><button class="btn" id="keyDel">키 지우기</button></div>
+  </div>
+  <div class="mode" id="mode"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sugg" id="sugg"></div>
+  <form class="ask" id="askForm"><textarea id="askIn" rows="1" placeholder="예: 식신과 상관은 어떻게 달라요?"></textarea><button>보내기</button></form>
+</div>
+
+<script type="text/plain" id="terms">
+간명 | 看命 | 사주를 보고 그 사람의 성향과 운의 흐름을 풀이하는 일입니다. 흔히 말하는 "사주를 본다"와 같은 뜻입니다.
+간지 | 干支 | 천간과 지지를 함께 부르는 말입니다. | 갑자(甲子)에서 갑은 천간, 자는 지지
+간여지동 | 干與支同 | 한 기둥의 천간과 지지가 같은 오행인 것입니다. 그 기운이 강하고 주관이 뚜렷하다고 봅니다. | 갑인, 을묘, 경신(庚申), 신유(辛酉)
+개고 | 開庫 | 창고 글자인 진·술·축·미가 충 등을 만나 열리면서, 속에 있던 지장간이 밖으로 나와 쓰이는 것입니다.
+건 | 乾 | 본래 하늘을 뜻하며, 사주에서는 남자를 가리킵니다. 남자의 사주를 건명(乾命)이라고 합니다. | 사주표에 "건명"이라고 적혀 있으면 남자 사주
+곤 | 坤 | 본래 땅을 뜻하며, 사주에서는 여자를 가리킵니다. 여자의 사주를 곤명(坤命)이라고 합니다. | 사주표에 "곤명"이라고 적혀 있으면 여자 사주
+겁재 | 劫財 | 나와 오행은 같고 음양이 다른 글자입니다. 재물을 나누거나 다투는 경쟁자, 승부욕을 뜻합니다. | 갑 일간에게 을
+격국 | 格局 | 사주의 큰 틀, 곧 유형입니다. 주로 태어난 달(월지)의 기운이 나에게 어떤 십성인지를 보고 이름을 붙입니다. 타고난 그릇과 사회적 역할을 볼 때 씁니다. | 월지의 기운이 정관이면 정관격, 식신이면 식신격
+공망 | 空亡 | "비어 있다"는 뜻입니다. 천간은 10개, 지지는 12개라서 차례로 짝지으면 지지 두 개가 남는데, 이 두 글자가 공망입니다. 그 글자의 힘이 약하거나 채워지지 않는다고 봅니다. | 갑자일부터 계유일까지 태어난 사람은 술(戌)·해(亥)가 공망
+관성 | 官星 | 나를 이기는(극하는) 오행으로, 정관과 편관을 합친 말입니다. 직장, 명예, 규율, 책임을 뜻합니다.
+관살혼잡 | 官殺混雜 | 정관과 편관이 사주에 함께 섞여 있는 것입니다. 책임이나 압박이 여러 갈래로 온다고 풀이합니다.
+괴강 | 魁罡 | 기운이 매우 강하다고 보는 일주입니다. 총명함, 결단력, 고집을 뜻합니다. | 경진, 경술, 임진, 임술 (무술을 넣기도 함)
+구신 | 仇神 | 기신을 도와주는 기운입니다. 나에게 불리한 쪽을 거드는 글자입니다.
+궁위 | 宮位 | 글자가 놓인 자리와 그 자리가 맡은 뜻입니다. 같은 글자라도 어느 자리에 있느냐에 따라 풀이가 달라집니다. | 연주는 조상, 월주는 부모·형제, 일지는 배우자, 시주는 자녀 자리
+극 | 剋 | 한 오행이 다른 오행을 누르고 제어하는 것입니다. 나쁜 것만은 아니며, 지나친 기운을 다스리는 역할도 합니다. | 물은 불을 끔(수극화), 쇠는 나무를 자름(금극목)
+근 | 根 | "뿌리"라는 뜻입니다. 천간의 글자와 같은 오행이 지지에도 있으면 뿌리가 있다고 합니다. 뿌리가 있으면 힘이 있고, 없으면 쉽게 흔들린다고 봅니다. | 천간의 갑(목)이 지지에서 인(寅)이나 묘(卯)를 만남
+기신 | 忌神 | 사주의 균형을 해치는, 나에게 불리한 기운입니다. 용신의 반대편입니다.
+길신 | 吉神 | 도움이 되는 좋은 기운을 통틀어 부르는 말입니다. 반대말은 흉신입니다.
+납음 | 納音 | 60갑자를 두 개씩 묶어 오행과 비유적인 이름을 붙인 것입니다. 옛 명리와 궁합에서 많이 썼습니다. | 갑자·을축은 해중금(바닷속의 쇠)
+대운 | 大運 | 10년마다 바뀌는 인생의 큰 흐름입니다. "크게 좋은 운"이라는 뜻이 아닙니다. 월주를 기준으로 뽑습니다.
+대운수 | 大運數 | 대운이 바뀌는 나이입니다. 태어난 날과 절기 사이의 날짜로 계산합니다. | 대운수가 4이면 4세, 14세, 24세에 대운이 바뀜
+도화 | 桃花 | 복숭아꽃이라는 뜻으로, 사람을 끄는 매력과 인기를 말합니다. 연지나 일지를 기준으로 찾습니다. | 인오술은 묘, 신자진은 유, 사유축은 오, 해묘미는 자
+득령 | 得令 | 일간이 태어난 계절(월지)의 도움을 받는 것입니다. 신강·신약을 가릴 때 가장 먼저 봅니다. | 갑목이 봄(인월·묘월)에 태어남
+득세 | 得勢 | 일지와 월지 말고 다른 자리에 일간을 돕는 비겁과 인성이 많은 것입니다.
+득지 | 得地 | 일간이 앉은 자리(일지)에서 도움을 받는 것입니다. | 갑인일의 갑은 일지 인(寅)에서 힘을 얻음
+만세력 | 萬歲曆 | 날짜마다 연·월·일의 간지와 절기를 적어 둔 달력입니다. 생년월일시를 사주로 바꿀 때 씁니다.
+명식 | 命式 | 생년월일시를 여덟 글자로 바꾸어 적은 사주표입니다.
+명주 | 命主 | 그 사주의 주인, 곧 풀이를 받는 본인입니다.
+묘고 | 墓庫 | 기운을 거두어 저장하는 창고로, 지지의 진·술·축·미를 말합니다. | 진은 수, 술은 화, 축은 금, 미는 목의 창고
+무근 | 無根 | 천간의 글자가 지지에 뿌리를 두지 못한 것입니다. 힘이 약하고 겉으로만 드러난 상태로 봅니다.
+방합 | 方合 | 같은 계절, 같은 방향의 지지 셋이 모인 것입니다. | 인묘진(봄·목), 사오미(여름·화), 신유술(가을·금), 해자축(겨울·수)
+백호 | 白虎 | 강하고 급한 기운을 뜻하는 신살입니다. 옛날에는 사고를 조심하라고 보았고, 요즘은 강한 추진력이나 전문성으로도 풉니다. | 갑진, 을미, 병술, 정축, 무진, 임술, 계축
+병존 | 竝存 | 같은 글자가 나란히 붙어 있는 것입니다. 그 글자의 성질이 강해진다고 봅니다. | 천간에 갑이 두 개 나란히 있으면 갑갑병존
+본기 | 本氣 | 지장간 가운데 그 지지를 대표하는 중심 기운입니다. 정기(正氣)라고도 합니다. | 인(寅)의 지장간 무·병·갑 중 갑
+비겁 | 比劫 | 나와 같은 오행으로, 비견과 겁재를 합친 말입니다. 형제, 동료, 경쟁, 자존심을 뜻합니다.
+비견 | 比肩 | "어깨를 나란히 한다"는 뜻으로, 나와 오행도 음양도 같은 글자입니다. 독립심과 동료를 뜻합니다. | 갑 일간에게 갑
+사령 | 司令 | 태어난 날에 실제로 힘을 쥐고 있는 월지 속 지장간입니다. 절기가 시작된 뒤 며칠이 지났는지로 따집니다.
+사주 | 四柱 | 연·월·일·시의 네 기둥입니다. 글자가 모두 여덟 개라서 팔자(八字)라고도 합니다.
+삼재 | 三災 | 띠를 기준으로 12년마다 돌아오는, 조심하라고 하는 3년입니다. 첫해를 들삼재, 둘째 해를 눌삼재(묵삼재), 셋째 해를 날삼재라고 합니다. 정통 명리보다는 민속에서 많이 씁니다. | 원숭이·쥐·용띠는 인·묘·진년, 돼지·토끼·양띠는 사·오·미년, 호랑이·말·개띠는 신(申)·유·술년, 뱀·닭·소띠는 해·자·축년
+삼합 | 三合 | 지지 셋이 모여 하나의 큰 오행 기운을 이루는 것입니다. | 인오술(화), 신자진(수), 사유축(금), 해묘미(목)
+상관 | 傷官 | 내가 낳는 오행 중 음양이 다른 글자입니다. 말솜씨, 창의력, 틀을 깨려는 성향을 뜻합니다. | 갑 일간에게 정
+상관견관 | 傷官見官 | 상관이 정관을 만나 부딪히는 것입니다. 규칙이나 윗사람, 직장과 갈등하기 쉽다고 봅니다.
+상생 | 相生 | 한 오행이 다른 오행을 낳고 도와주는 관계입니다. | 목생화, 화생토, 토생금, 금생수, 수생목
+생지 | 生地 | 계절을 시작하는 지지로, 인·신·사·해를 말합니다. 시작과 이동의 기운이 강하며 역마와 관련이 깊습니다.
+설기 | 洩氣 | 기운을 밖으로 빼내는 것입니다. 내가 낳는 오행에게 힘을 나누어 주어 내 힘이 줄어듭니다. | 나무는 불을 피우면서 기운이 빠짐
+세운 | 歲運 | 해마다 바뀌는 운입니다. 연운이라고도 합니다. | 2026년은 병오년
+순행과 역행 | 順行·逆行 | 대운이 60갑자 순서대로 가면 순행, 거꾸로 가면 역행입니다. 태어난 해의 음양과 성별로 정합니다. | 양의 해에 난 남자와 음의 해에 난 여자는 순행, 그 반대는 역행
+식상 | 食傷 | 내가 낳는 오행으로, 식신과 상관을 합친 말입니다. 표현, 재능, 활동을 뜻하며, 여자 사주에서는 자녀로도 봅니다.
+식신 | 食神 | 내가 낳는 오행 중 음양이 같은 글자입니다. 먹을 복, 여유, 꾸준한 재능을 뜻합니다. | 갑 일간에게 병
+식신생재 | 食神生財 | 식신이 재성을 낳는 구조입니다. 재능과 노력이 돈으로 이어진다고 풀이합니다.
+신강 | 身强 | 일간의 힘이 강한 사주입니다. 나를 돕는 비겁과 인성이 힘을 얻은 상태입니다. 주관과 추진력이 강하며, 보통 힘을 쓰게 하는 식상·재성·관성이 들어오면 균형이 맞는다고 봅니다. | 갑목이 봄에 태어나고 목과 수가 많음
+신약 | 身弱 | 일간의 힘이 약한 사주입니다. 힘을 쓰게 하는 식상·재성·관성이 더 강한 상태입니다. 보통 나를 돕는 인성과 비겁이 들어오면 균형이 맞는다고 봅니다. 몸이 약하다는 뜻이 아닙니다. | 갑목이 가을에 태어나고 금과 토가 많음
+신살 | 神殺 | 특정한 글자 조합에 붙인 길흉의 이름입니다. 보조 자료로 참고합니다. | 도화, 역마, 화개, 천을귀인
+십성 | 十星 | 일간과 다른 글자의 관계를 열 가지로 나눈 이름입니다. 십신(十神)이라고도 합니다. | 비견, 겁재, 식신, 상관, 편재, 정재, 편관, 정관, 편인, 정인
+십이운성 | 十二運星 | 천간이 지지를 만났을 때의 힘을 사람의 일생에 비유한 12단계입니다. 장생(태어남), 목욕(씻김), 관대(성인이 됨), 건록(자립), 제왕(가장 왕성함), 쇠(기운이 꺾임), 병(병듦), 사(죽음), 묘(묻힘), 절(끊어짐), 태(잉태), 양(배 속에서 자람)입니다. | 갑목은 해에서 장생, 인에서 건록, 묘에서 제왕, 미에서 묘
+양인 | 羊刃 | "칼날"에 비유할 만큼 강한 겁재의 기운입니다. 추진력이 세지만 지나치면 다툼이 된다고 봅니다. | 갑은 묘, 병·무는 오, 경은 유, 임은 자
+억부 | 抑扶 | 강한 것은 누르고 약한 것은 돕는다는 뜻입니다. 용신을 찾는 대표적인 방법입니다. | 신약하면 나를 돕는 인성이나 비겁을 씀
+역마 | 驛馬 | 옛날 역에서 쓰던 말로, 이동, 변화, 여행, 해외를 뜻합니다. 연지나 일지를 기준으로 찾습니다. | 인오술은 신(申), 신자진은 인, 사유축은 해, 해묘미는 사
+오행 | 五行 | 목·화·토·금·수 다섯 가지 기운과 그 움직임입니다.
+왕상휴수사 | 旺相休囚死 | 계절에 따라 오행의 힘이 강하고 약한 정도를 다섯 단계로 나눈 것입니다. | 봄에는 목이 왕, 화가 상, 수가 휴, 금이 수, 토가 사
+왕지 | 旺地 | 계절의 한가운데로 기운이 가장 순수하고 강한 지지입니다. 자·오·묘·유를 말하며 도화와 관련이 깊습니다.
+용신 | 用神 | 사주의 균형을 잡아 주는, 나에게 가장 필요한 기운입니다. 찾는 방법은 유파에 따라 다릅니다. | 몹시 추운 겨울 사주라면 화(火)를 용신으로 보기도 함
+운 | 運 | 시간에 따라 들어오는 기운입니다. 타고난 것은 명(命), 흘러가는 것은 운이라 하여 합쳐서 운명이라고 합니다.
+원국 | 原局 | 태어날 때 정해진 사주 여덟 글자 자체입니다. 대운과 세운은 여기에 나중에 들어오는 글자입니다.
+원진 | 怨嗔 | 까닭 없이 서로 미워하고 불편해하는 지지의 관계입니다. 궁합에서 자주 봅니다. | 자미, 축오, 인유, 묘신, 진해, 사술
+월령 | 月令 | 태어난 달의 지지(월지)입니다. 계절의 기운을 쥐고 있어 사주에서 영향력이 가장 큽니다.
+육친 | 六親 | 십성을 부모, 형제, 배우자, 자녀 같은 가족 관계에 연결한 것입니다. | 정인은 어머니, 남자 사주의 정재는 아내, 여자 사주의 정관은 남편
+육합 | 六合 | 지지 둘이 짝을 이루어 묶이는 것입니다. | 자축, 인해, 묘술, 진유, 사신, 오미
+음양 | 陰陽 | 서로 반대이면서 짝을 이루는 두 기운입니다. 양은 밝고 움직이며, 음은 어둡고 고요합니다. | 갑은 양의 나무, 을은 음의 나무
+인성 | 印星 | 나를 낳아 주는 오행으로, 정인과 편인을 합친 말입니다. 공부, 문서, 보호, 어머니를 뜻합니다.
+일간 | 日干 | 태어난 날의 천간으로, 사주에서 나 자신입니다. 일주(日主)나 일원(日元)이라고도 합니다. | 갑자일에 태어났으면 일간은 갑
+일주 | 日柱 | 태어난 날의 천간과 지지, 두 글자로 된 기둥입니다. 나와 배우자 자리를 봅니다.
+자형 | 自刑 | 같은 글자끼리 만나 이루는 형입니다. 스스로를 볶거나 고민이 많아진다고 풀이합니다. | 진진, 오오, 유유, 해해
+재다신약 | 財多身弱 | 재성은 많은데 일간이 약한 사주입니다. 돈과 일은 많이 보이지만 감당하기 힘들다고 봅니다.
+재성 | 財星 | 내가 이기는(극하는) 오행으로, 정재와 편재를 합친 말입니다. 돈, 결과, 현실감각을 뜻하며, 남자 사주에서는 아내로도 봅니다.
+절기 | 節氣 | 태양의 움직임에 따라 한 해를 24개로 나눈 것입니다. 사주의 달은 음력 1일이 아니라 절기에 바뀝니다. | 입춘에 인월 시작, 경칩에 묘월 시작
+정관 | 正官 | 나를 이기는 오행 중 음양이 다른 글자입니다. 안정된 직장, 명예, 원칙을 뜻합니다. | 갑 일간에게 신(辛)
+정인 | 正印 | 나를 낳는 오행 중 음양이 다른 글자입니다. 학문, 자격, 어머니의 보살핌을 뜻합니다. | 갑 일간에게 계
+정재 | 正財 | 내가 이기는 오행 중 음양이 다른 글자입니다. 월급처럼 꾸준한 돈과 성실함을 뜻합니다. | 갑 일간에게 기
+조후 | 調候 | 사주의 춥고 더움, 마르고 습함을 알맞게 맞추는 것입니다. 용신을 찾는 방법 중 하나입니다. | 한겨울 사주에는 불, 한여름 사주에는 물이 필요함
+종격 | 從格 | 한 가지 기운이 아주 강해서, 거스르지 않고 그 기운을 따라가는 특별한 격국입니다.
+지장간 | 支藏干 | 지지 속에 숨어 있는 천간입니다. 겉으로 드러나지 않은 속마음이나 잠재된 기운으로 봅니다. | 인(寅) 속에는 무·병·갑
+지지 | 地支 | 땅의 기운을 나타내는 열두 글자입니다. 사주의 아랫글자이며 띠, 달, 시간을 나타냅니다.
+진태양시 | 眞太陽時 | 태어난 곳에서 태양의 실제 위치로 잰 시각입니다. 시계의 표준시와 차이가 있어 시주를 정할 때 따집니다. | 서울은 표준시보다 평균 30분쯤 늦음
+천간 | 天干 | 하늘의 기운을 나타내는 열 글자입니다. 사주의 윗글자이며 겉으로 드러난 모습을 나타냅니다.
+천간합 | 天干合 | 천간 둘이 서로 끌려 짝을 이루는 것입니다. | 갑기, 을경, 병신, 정임, 무계
+천을귀인 | 天乙貴人 | 가장 좋은 길신으로 꼽히며, 어려울 때 돕는 사람이 나타난다고 봅니다. 일간을 기준으로 찾습니다. | 갑·무·경은 축·미, 을·기는 자·신(申), 병·정은 해·유, 신(辛)은 인·오, 임·계는 사·묘
+충 | 沖 | 서로 반대편에 있는 지지가 정면으로 부딪히는 것입니다. 변화, 이동, 이별을 뜻하며, 막힌 것을 여는 작용도 합니다. | 자오충, 묘유충, 인신충
+칠살 | 七殺 | 편관의 다른 이름입니다. 일간에서 일곱 번째 천간이 나를 극한다는 데서 나왔습니다. | 갑에서 일곱 번째인 경
+태과와 불급 | 太過·不及 | 어떤 오행이 지나치게 많으면 태과, 모자라면 불급입니다. 둘 다 균형이 깨진 상태로 봅니다.
+통관 | 通關 | 서로 싸우는 두 오행 사이에 다리를 놓아 기운이 흐르게 하는 것입니다. | 금과 목이 싸울 때 수가 들어오면 금생수, 수생목으로 풀림
+통근 | 通根 | 천간의 글자가 지지(지장간 포함)에 같은 오행의 뿌리를 둔 것입니다. "근이 있다"와 같은 말입니다. | 갑이 지지의 인, 묘, 진, 미, 해를 만남
+투출 | 透出 | 지장간에 숨어 있던 글자가 천간에 드러난 것입니다. 투간(透干)이라고도 합니다. 그 기운이 실제로 쓰이기 쉽다고 봅니다. | 월지 인(寅) 속의 병이 천간에도 있음
+파 | 破 | 지지끼리 깨뜨리는 관계입니다. 충보다 약하게 보며, 쓰지 않는 유파도 있습니다. | 자유, 축진, 인해, 묘오, 사신, 술미
+편관 | 偏官 | 나를 이기는 오행 중 음양이 같은 글자입니다. 강한 압박, 도전, 권위를 뜻합니다. | 갑 일간에게 경
+편인 | 偏印 | 나를 낳는 오행 중 음양이 같은 글자입니다. 직관, 독특한 재주, 전문 기술을 뜻합니다. | 갑 일간에게 임
+편재 | 偏財 | 내가 이기는 오행 중 음양이 같은 글자입니다. 사업이나 투자처럼 크게 움직이는 돈을 뜻합니다. | 갑 일간에게 무
+한난조습 | 寒暖燥濕 | 사주의 차가움, 따뜻함, 마름, 축축함입니다. 조후를 볼 때의 기준입니다.
+합 | 合 | 글자끼리 서로 끌려 묶이는 것입니다. 만남과 협력을 뜻하지만, 묶여서 제 역할을 못 하기도 합니다. | 천간합, 육합, 삼합, 방합
+합화 | 合化 | 합한 두 글자가 조건이 맞아 다른 오행으로 바뀌는 것입니다. 합한다고 늘 바뀌는 것은 아닙니다. | 갑기합은 토로, 정임합은 목으로 바뀔 수 있음
+해 | 害 | 지지끼리 서로 방해하고 해치는 관계입니다. 천(穿)이라고도 하며, 가까운 사이의 서운함으로 풀기도 합니다. | 자미, 축오, 인사, 묘진, 신해(申亥), 유술
+형 | 刑 | 지지끼리 부딪혀 깎고 다듬는 관계입니다. 마찰, 수술, 법적인 일, 조정을 뜻합니다. | 인사신, 축술미, 자묘
+화개 | 華蓋 | 화려한 덮개라는 뜻으로 예술, 종교, 학문과 고독을 나타냅니다. 연지나 일지를 기준으로 찾습니다. | 인오술은 술, 신자진은 진, 사유축은 축, 해묘미는 미
+희신 | 喜神 | 용신을 도와주는 반가운 기운입니다. | 용신이 화라면 화를 낳는 목이 희신이 되기도 함
+상극 | 相剋 | 한 오행이 다른 오행을 누르고 제어하는 관계입니다. 지나친 기운을 다스려 균형을 잡는 역할도 합니다. | 목극토, 토극수, 수극화, 화극금, 금극목
+성신 | 星辰 | 하늘의 별을 통틀어 부르는 말입니다. 자미두수 같은 별점에서는 운명을 맡은 별들을 가리키고, 명리에서는 신살을 별에 비유해 부를 때 씁니다. | 천을귀인, 문창성 같은 이름
+사길신 | 四吉神 | 격국을 볼 때 좋은 역할로 꼽는 네 가지 십성입니다. 식신, 재성(정재·편재), 정관, 정인을 말합니다. 이 기운은 살리고 도와주는 방향으로 씁니다. | 정관격은 재성이나 인성으로 정관을 도움
+서죽점 | 筮竹占 | 서죽이라는 가는 대나무 가지 50개로 괘를 뽑는 주역점입니다. 가지를 나누고 세어 나온 수로 괘를 만듭니다. 생년월일시를 보는 사주와는 다른 점법입니다. | 50개 중 하나는 따로 두고 49개를 나누어 셈
+성 | 星 | "별"이라는 뜻으로, 나와의 관계를 나타내는 글자를 별에 비유한 말입니다. 자리를 뜻하는 궁(宮)과 짝을 이루며, 가족이나 일을 볼 때 성과 궁을 함께 살핍니다. | 남자 사주에서 아내의 성은 재성, 아내의 궁은 일지
+설 | 洩 | "새어 나간다"는 뜻입니다. 내가 다른 오행을 낳으면서 내 기운이 빠지는 것으로, 설기와 같은 말입니다. 너무 강한 기운은 극하기보다 설하여 자연스럽게 풀어 주기도 합니다. | 나무가 너무 많을 때 불로 기운을 빼 줌
+생극제화 | 生剋制化 | 오행이 서로 작용하는 네 가지 방식입니다. 생은 낳아 줌, 극은 누름, 제는 지나친 것을 눌러 다스림, 화는 사나운 기운을 좋은 쪽으로 바꾸는 것입니다. 사주 풀이의 기본 원리입니다. | 제: 편관을 식신으로 누름(식신제살). 화: 편관의 힘을 인성으로 돌려 나를 돕게 함(살인상생)
+사흉신 | 四凶神 | 격국을 볼 때 거칠어서 다스려야 한다고 보는 네 가지입니다. 편관(칠살), 상관, 편인(효신), 양인(겁재)을 말합니다. 나쁘기만 한 것이 아니라, 잘 다스리면 큰 힘이 됩니다. | 편관을 식신으로 눌러 쓰면 식신제살
+삼원 | 三元 | 사주를 이루는 하늘·땅·사람의 세 요소입니다. 천간을 천원(天元), 지지를 지원(地元), 지장간을 인원(人元)이라고 합니다. | 갑인(甲寅) 기둥에서 갑은 천원, 인은 지원, 인 속의 무·병·갑은 인원
+십이신살 | 十二神殺 | 연지나 일지의 삼합을 기준으로 열두 지지에 차례로 붙이는 신살입니다. 겁살, 재살, 천살, 지살, 연살(도화), 월살, 망신살, 장성살, 반안살, 역마살, 육해살, 화개살입니다. | 인·오·술 기준: 해 겁살, 자 재살, 축 천살, 인 지살, 묘 연살, 진 월살, 사 망신살, 오 장성살, 미 반안살, 신(申) 역마살, 유 육해살, 술 화개살
+</script>
+
+<script type="module">
+/* ---------- 기본 자료 ---------- */
+const S='갑을병정무기경신임계', SH='甲乙丙丁戊己庚辛壬癸';
+const B='자축인묘진사오미신유술해', BH='子丑寅卯辰巳午未申酉戌亥';
+const ANI='쥐소호랑이토끼용뱀말양원숭이닭개돼지'.match(/호랑이|원숭이|돼지|토끼|쥐|소|용|뱀|말|양|닭|개/g);
+const EN=['목','화','토','금','수'], EK=['mok','hwa','to','geum','su'];
+const sEl=i=>Math.floor(i/2);                 // 천간 오행
+const bElArr=[4,2,0,0,2,1,1,2,3,3,2,4];        // 지지 오행
+const MAIN='계기갑을무병정기경신무임';           // 지지 본기
+const el=(c,e)=>`<span class="e-${EK[e]}">${c}</span>`;
+const sYang=i=>i%2===0;
+const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?a:b); // 받침에 따라 조사
+function sipsin(me,other){ // 천간 번호끼리
+  const a=sEl(me), b=sEl(other), same=sYang(me)===sYang(other);
+  const d=(b-a+5)%5; // 0 같음 1 내가 생 2 내가 극 3 나를 극 4 나를 생
+  return [['비견','겁재'],['식신','상관'],['편재','정재'],['편관','정관'],['편인','정인']][d][same?0:1];
+}
+const R=(i,j)=>Array.from({length:j-i},(_,k)=>i+k);
+const stemRow=R(0,10).map(i=>`<td>${el(S[i]+'<br>'+SH[i],sEl(i))}</td>`).join('');
+
+/* ---------- 13단원 ---------- */
+const L=[
+{t:'음양',d:'모든 것을 둘로 나누어 보는 눈',k:'음 양 음양 양간 음간 양지 음지',
+b:`<p>명리학은 세상을 <b>음(陰)</b>과 <b>양(陽)</b> 두 기운으로 나누어 보는 데서 시작합니다. 해가 비치는 쪽이 양, 그늘진 쪽이 음입니다. 어느 쪽이 좋고 나쁜 것이 아니라, 서로 기대고 바뀌며 하나를 이룹니다.</p>
+<div class="tw"><table><tr><th>양</th><td>밝음 · 움직임 · 밖으로 · 뜨거움 · 시작</td></tr><tr><th>음</th><td>어둠 · 고요함 · 안으로 · 차가움 · 마무리</td></tr></table></div>
+<h3>사주 글자의 음양</h3>
+<p>천간 열 글자와 지지 열두 글자는 모두 음양을 하나씩 가집니다. 차례로 양, 음, 양, 음이 번갈아 옵니다.</p>
+<div class="tw"><table><tr><th>양간</th><td>갑 · 병 · 무 · 경 · 임</td></tr><tr><th>음간</th><td>을 · 정 · 기 · 신 · 계</td></tr><tr><th>양지</th><td>자 · 인 · 진 · 오 · 신 · 술</td></tr><tr><th>음지</th><td>축 · 묘 · 사 · 미 · 유 · 해</td></tr></table></div>
+<p class="note">사(巳)·오(午)·해(亥)·자(子)는 속에 든 기운으로 보면 음양이 거꾸로라서, 십신을 볼 때는 사·해를 양, 오·자를 음으로 바꿔 쓰는 경우가 많습니다. 처음에는 위 표대로 외우면 됩니다.</p>`,
+s:['음양은 좋고 나쁨이 아니라 서로를 이루는 짝','천간은 갑을병정… 순서대로 양음양음','지지도 자축인묘… 순서대로 양음양음'],
+q:[{q:'다음 중 양간은?',o:['을','병','정','계'],a:1,e:'갑·병·무·경·임이 양간입니다.'},{q:'다음 중 음지(음의 지지)는?',o:['인','진','묘','술'],a:2,e:'축·묘·사·미·유·해가 음지입니다.'}]},
+
+{t:'오행과 상생·상극',d:'목화토금수, 돕고 누르는 관계',k:'오행 목 화 토 금 수 상생 상극 생 극',
+b:`<p>음양이 둘로 나누는 눈이라면, <b>오행</b>은 다섯으로 나누는 눈입니다. 계절과 자연의 모습에서 왔습니다.</p>
+<div class="tw"><table><tr><th>오행</th><th>자연</th><th>계절</th><th>성질</th></tr>
+<tr><td>${el('목 木',0)}</td><td>나무</td><td>봄</td><td>뻗어 오름, 시작, 성장</td></tr>
+<tr><td>${el('화 火',1)}</td><td>불</td><td>여름</td><td>퍼짐, 드러냄, 열정</td></tr>
+<tr><td>${el('토 土',2)}</td><td>흙</td><td>환절기</td><td>품음, 중재, 믿음</td></tr>
+<tr><td>${el('금 金',3)}</td><td>쇠·바위</td><td>가을</td><td>거둠, 결단, 정리</td></tr>
+<tr><td>${el('수 水',4)}</td><td>물</td><td>겨울</td><td>모음, 지혜, 저장</td></tr></table></div>
+<h3>상생: 낳아 주는 관계</h3>
+<p><b>목생화 → 화생토 → 토생금 → 금생수 → 수생목</b><br>나무가 타서 불이 되고, 불이 타고 남은 재가 흙이 되고, 흙 속에서 쇠가 나오고, 쇠에 물방울이 맺히고, 물이 나무를 키웁니다.</p>
+<h3>상극: 누르는 관계</h3>
+<p><b>목극토 · 토극수 · 수극화 · 화극금 · 금극목</b><br>나무뿌리가 흙을 파고들고, 흙이 물을 막고, 물이 불을 끄고, 불이 쇠를 녹이고, 쇠(도끼)가 나무를 벱니다. 하나 건너뛴 오행을 누른다고 기억하세요.</p>
+<p>극은 나쁜 것만이 아닙니다. 나무는 다듬어야 재목이 되고, 물은 둑이 있어야 쓸모가 생깁니다. 사주에서는 생과 극이 알맞게 어울리는지를 봅니다.</p>`,
+s:['상생: 목→화→토→금→수→목','상극: 한 칸 건너뛰어 누름 (목극토, 토극수, 수극화, 화극금, 금극목)','생과 극 모두 균형이 중요'],
+q:[{q:'토(土)가 낳아 주는(생하는) 오행은?',o:['목','화','금','수'],a:2,e:'토생금: 흙 속에서 쇠가 나옵니다.'},{q:'수(水)가 누르는(극하는) 오행은?',o:['목','화','토','금'],a:1,e:'수극화: 물이 불을 끕니다.'}]},
+
+{t:'천간 열 글자',d:'하늘의 기운 갑을병정무기경신임계',k:'천간 갑 을 병 정 무 기 경 신 임 계 십간',
+b:`<p><b>천간(天干)</b>은 하늘의 기운을 나타내는 열 글자입니다. 오행 다섯이 각각 양과 음으로 나뉘어 열이 됩니다.</p>
+<div class="tw"><table><tr><th>글자</th><th>오행</th><th>음양</th><th>모습</th></tr>
+${R(0,10).map(i=>`<tr><td>${el(S[i]+' '+SH[i],sEl(i))}</td><td>${EN[sEl(i)]}</td><td>${sYang(i)?'양':'음'}</td><td>${['큰 나무, 곧게 뻗는 기둥','풀과 덩굴, 부드럽게 휘어 자람','태양, 모두를 비추는 빛','촛불·등불, 가까이 비추는 따뜻함','큰 산, 넓은 땅','논밭, 기르는 흙','바위·무쇠, 단단함','보석·칼날, 섬세하고 날카로움','바다·큰 강, 넓게 흐름','이슬·빗물, 스며듦'][i]}</td></tr>`).join('')}</table></div>
+<p>사주에서 가장 중요한 천간은 <b>태어난 날의 천간(일간)</b>입니다. 일간이 바로 '나'이고, 나머지 글자는 모두 일간을 기준으로 읽습니다.</p>`,
+s:['갑을=목, 병정=화, 무기=토, 경신=금, 임계=수','둘씩 짝에서 앞이 양, 뒤가 음','태어난 날의 천간(일간)이 나'],
+q:[{q:'경(庚)의 오행은?',o:['목','토','금','수'],a:2,e:'경신은 금입니다. 경은 양금, 신은 음금입니다.'},{q:'"촛불"에 비유되는 천간은?',o:['병','정','무','임'],a:1,e:'병은 태양, 정은 촛불입니다.'}]},
+
+{t:'지지 열두 글자',d:'땅의 기운, 띠·달·시간',k:'지지 자 축 인 묘 진 사 오 미 신 유 술 해 십이지 띠 월 시간',
+b:`<p><b>지지(地支)</b>는 땅의 기운을 나타내는 열두 글자입니다. 띠, 달, 하루의 시간에 모두 쓰입니다.</p>
+<div class="tw"><table><tr><th>글자</th><th>띠</th><th>오행</th><th>달(절기)</th><th>시간</th></tr>
+${R(0,12).map(i=>`<tr><td>${el(B[i]+' '+BH[i],bElArr[i])}</td><td>${ANI[i]}</td><td>${EN[bElArr[i]]}</td><td>${(i+10)%12+1}월</td><td>${String((i*2+23)%24).padStart(2,'0')}~${String((i*2+1)%24).padStart(2,'0')}시</td></tr>`).join('')}</table></div>
+<p class="note">달은 양력 날짜가 아니라 절기로 나눕니다. 인월은 입춘(2월 4일 무렵)부터 시작합니다. 시간은 대략의 범위이며, 우리나라는 표준시와 실제 해의 위치가 30분쯤 차이 나서 보통 30분을 늦춰 봅니다(자시 23:30~01:30).</p>
+<h3>계절로 묶어 보기</h3>
+<p>인묘진은 봄(목), 사오미는 여름(화), 신유술은 가을(금), 해자축은 겨울(수)입니다. 각 계절의 끝 글자인 진·미·술·축은 다음 계절로 넘어가는 환절기로 토에 해당합니다.</p>`,
+s:['자축인묘진사오미신유술해 = 쥐소호랑이토끼용뱀말양원숭이닭개돼지','인월(1월)은 입춘부터, 달은 절기로 나눔','진술축미는 토, 환절기'],
+q:[{q:'인(寅)의 띠는?',o:['쥐','소','호랑이','토끼'],a:2,e:'자-쥐, 축-소, 인-호랑이, 묘-토끼.'},{q:'오(午)의 오행은?',o:['목','화','금','수'],a:1,e:'사오미는 여름, 화입니다.'}]},
+
+{t:'육십갑자',d:'천간과 지지를 짝지은 60가지',k:'육십갑자 60갑자 갑자 간지 공망 순',
+b:`<p>천간 하나와 지지 하나를 위아래로 짝지은 것을 <b>간지(干支)</b>라고 합니다. 갑자, 을축, 병인… 처럼 둘 다 차례로 하나씩 나아갑니다.</p>
+<p>천간은 10개, 지지는 12개라서 처음 짝인 갑자로 다시 돌아오기까지 <b>60번</b>이 걸립니다. 이것이 <b>육십갑자</b>이고, 만 60세를 '회갑(돌아온 갑자)'이라 부르는 까닭입니다.</p>
+<p>양간은 양지와만, 음간은 음지와만 짝이 됩니다. 그래서 '갑축'이나 '을자' 같은 간지는 없습니다.</p>
+<div class="tw"><table>${R(0,6).map(r=>'<tr>'+R(0,10).map(c=>{const n=r*10+c;return `<td>${S[n%10]}${B[n%12]}</td>`}).join('')+'</tr>').join('')}</table></div>
+<p>해, 달, 날, 시간 모두 이 60개를 차례로 돌아가며 씁니다. 그래서 사주는 간지 네 개, 곧 여덟 글자가 됩니다.</p>`,
+s:['간지 = 천간 + 지지','10과 12의 최소공배수 = 60','양간+양지, 음간+음지만 짝이 됨'],
+q:[{q:'갑자 다음 간지는?',o:['갑축','을축','을자','병인'],a:1,e:'천간과 지지가 함께 하나씩 나아갑니다.'},{q:'다음 중 존재하지 않는 간지는?',o:['병오','정미','무축','경진'],a:2,e:'무는 양간, 축은 음지라 짝이 되지 않습니다.'}]},
+
+{t:'사주팔자 세우기',d:'네 기둥 여덟 글자와 자리의 뜻',k:'사주 팔자 연주 월주 일주 시주 기둥 일간 명식 궁위 입춘 절기 만세력',
+b:`<p>태어난 <b>해·달·날·시</b>를 각각 간지로 바꾸면 기둥 네 개(사주, 四柱)가 서고, 글자가 여덟 개(팔자, 八字)가 됩니다. 이 표를 <b>명식</b>이라고 합니다.</p>
+<div class="tw"><table><tr><th></th><th>시주</th><th>일주</th><th>월주</th><th>연주</th></tr>
+<tr><th>천간</th><td>시간</td><td><b>일간(나)</b></td><td>월간</td><td>연간</td></tr>
+<tr><th>지지</th><td>시지</td><td>일지</td><td>월지</td><td>연지</td></tr>
+<tr><th>자리</th><td>자녀, 말년</td><td>나와 배우자</td><td>부모·형제, 사회</td><td>조상, 어린 시절</td></tr></table></div>
+<p class="note">명식은 오른쪽에서 왼쪽으로 연·월·일·시 순서로 적는 것이 관례입니다.</p>
+<h3>세울 때 주의할 점</h3>
+<p>· <b>연주</b>는 1월 1일이 아니라 <b>입춘</b>에 바뀝니다. 2월 3일생은 아직 전 해의 띠입니다.<br>· <b>월주</b>는 절기(입춘, 경칩, 청명…)로 바뀝니다.<br>· <b>일주</b>는 만세력에서 찾습니다.<br>· <b>시주</b>는 일간에 따라 시의 천간이 정해집니다.</p>
+<p>손으로 계산하기는 어려우니 만세력을 씁니다. 명식실습실에서 '나의 사주 풀이'로 내 명식을 세워 보세요.</p>
+<p>가장 중요한 글자는 <b>일간</b>(나)과 <b>월지</b>(태어난 계절, 사주 전체의 힘의 기준)입니다.</p>`,
+s:['사주 = 연주·월주·일주·시주, 팔자 = 여덟 글자','일간이 나, 월지가 계절과 힘의 기준','연은 입춘, 월은 절기로 바뀜'],
+q:[{q:'사주에서 "나"를 나타내는 글자는?',o:['연간','월지','일간','시간'],a:2,e:'태어난 날의 천간, 일간이 나입니다.'},{q:'2월 2일에 태어난 사람의 띠(연주)는 언제 바뀐 기준으로 보나요?',o:['1월 1일','설날','입춘','동지'],a:2,e:'연주는 입춘(2월 4일 무렵)에 바뀝니다.'}]},
+
+{t:'십신(십성)',d:'일간과 다른 글자의 관계 열 가지',k:'십신 십성 육친 비견 겁재 식신 상관 편재 정재 편관 정관 칠살 편인 정인 비겁 식상 재성 관성 인성',
+b:`<p>일간(나)을 기준으로 다른 글자가 나와 어떤 관계인지를 열 가지로 나눈 것이 <b>십신(十神)</b>입니다. 오행의 생극과 음양만 알면 스스로 찾을 수 있습니다.</p>
+<div class="tw"><table><tr><th>나와의 관계</th><th>음양 같음</th><th>음양 다름</th><th>묶음 이름 · 뜻</th></tr>
+<tr><td>같은 오행</td><td>비견</td><td>겁재</td><td>비겁: 나, 형제, 동료, 경쟁, 주체성</td></tr>
+<tr><td>내가 생함</td><td>식신</td><td>상관</td><td>식상: 표현, 재능, 말, 먹고사는 기술</td></tr>
+<tr><td>내가 극함</td><td>편재</td><td>정재</td><td>재성: 재물, 결과, 현실 감각</td></tr>
+<tr><td>나를 극함</td><td>편관</td><td>정관</td><td>관성: 직장, 명예, 규칙, 책임</td></tr>
+<tr><td>나를 생함</td><td>편인</td><td>정인</td><td>인성: 학문, 어머니, 보살핌, 생각</td></tr></table></div>
+<h3>찾는 순서</h3>
+<p>예: 일간이 <b>갑(양목)</b>이고 상대가 <b>경(양금)</b>이면 ① 금극목이니 '나를 극함' ② 둘 다 양이니 '음양 같음' → <b>편관</b>입니다.<br>상대가 <b>신(음금)</b>이면 음양이 달라 <b>정관</b>입니다.</p>
+<p>'편'은 한쪽으로 치우쳐 힘이 세고 거친 쪽, '정'은 바르고 안정된 쪽으로 이해하면 쉽습니다. 편관은 칠살(七殺)이라고도 부릅니다. 십신에 좋고 나쁨은 정해져 있지 않고, 사주 전체에서 필요한지가 중요합니다.</p>`,
+s:['같다 비겁 / 내가 생 식상 / 내가 극 재성 / 나를 극 관성 / 나를 생 인성','음양 같으면 비견·식신·편재·편관·편인','음양 다르면 겁재·상관·정재·정관·정인'],
+q:[{q:'일간이 병(양화)일 때 무(양토)는?',o:['식신','상관','편재','편인'],a:0,e:'화생토로 내가 생하고, 둘 다 양이니 식신입니다.'},{q:'일간이 계(음수)일 때 정(음화)은?',o:['정재','편재','정관','편관'],a:1,e:'수극화로 내가 극하고, 둘 다 음이니 편재입니다.'}]},
+
+{t:'지장간',d:'지지 속에 숨은 천간',k:'지장간 여기 중기 정기 본기 장간',
+b:`<p>지지 한 글자 안에는 천간 기운이 두세 개 숨어 있습니다. 이것을 <b>지장간(支藏干)</b>이라고 합니다. 앞 계절의 남은 기운(여기), 섞인 기운(중기), 그 달의 주인 기운(정기·본기) 순서입니다.</p>
+<div class="tw"><table><tr><th>지지</th><th>지장간 (여기 · 중기 · 정기)</th><th>지지</th><th>지장간</th></tr>
+${R(0,6).map(i=>{const Z=['임 · 계','계 · 신 · 기','무 · 병 · 갑','갑 · 을','을 · 계 · 무','무 · 경 · 병','병 · 기 · 정','정 · 을 · 기','무 · 임 · 경','경 · 신','신 · 정 · 무','무 · 갑 · 임'];return `<tr><td>${el(B[i],bElArr[i])}</td><td>${Z[i]}</td><td>${el(B[i+6],bElArr[i+6])}</td><td>${Z[i+6]}</td></tr>`}).join('')}</table></div>
+<p>마지막 글자(정기)가 그 지지의 대표 기운입니다. 지지의 십신을 볼 때는 보통 정기로 봅니다. 예를 들어 인(寅)은 목이지만 속에 병화와 무토가 들어 있어, 화와 토의 씨앗도 가지고 있다고 읽습니다.</p>
+<p class="note">학파마다 여기·중기를 조금씩 다르게 넣기도 합니다. 위 표는 가장 널리 쓰는 것입니다.</p>`,
+s:['지지 속 천간 = 지장간','여기 → 중기 → 정기, 정기가 대표','진술축미(토)는 세 기운이 섞인 창고'],
+q:[{q:'자(子)의 정기는?',o:['임','계','기','신'],a:1,e:'자의 지장간은 임·계, 정기는 계수입니다.'},{q:'인(寅) 속에 들어 있지 않은 것은?',o:['무','병','갑','경'],a:3,e:'인의 지장간은 무·병·갑입니다.'}]},
+
+{t:'합·충·형',d:'글자끼리 묶이고 부딪히는 관계',k:'합 충 형 파 해 천간합 육합 삼합 방합 육충 삼형 원진',
+b:`<p>글자끼리는 서로 끌어당겨 묶이기도(합) 하고 부딪히기도(충) 합니다.</p>
+<h3>천간합 (다섯 쌍)</h3>
+<p>갑기합 토 · 을경합 금 · 병신합 수 · 정임합 목 · 무계합 화<br><span class="note">여섯 칸 떨어진 양간과 음간이 짝입니다.</span></p>
+<h3>천간충</h3><p>갑경 · 을신 · 병임 · 정계 (같은 음양끼리 서로 극하는 짝)</p>
+<h3>지지 육합</h3><p>자축 · 인해 · 묘술 · 진유 · 사신 · 오미</p>
+<h3>지지 삼합 (세 글자가 모여 한 오행의 국을 이룸)</h3>
+<p>신자진 수국 · 해묘미 목국 · 인오술 화국 · 사유축 금국<br><span class="note">가운데 글자(자·묘·오·유)가 중심입니다. 둘만 모여도 반합이라 합니다.</span></p>
+<h3>지지 방합 (같은 계절 세 글자)</h3><p>인묘진 목 · 사오미 화 · 신유술 금 · 해자축 수</p>
+<h3>지지 육충 (정반대 자리, 여섯 칸 차이)</h3><p>자오 · 축미 · 인신 · 묘유 · 진술 · 사해</p>
+<h3>형</h3><p>인사신 · 축술미 (삼형), 자묘 (상형), 진진·오오·유유·해해 (자형)</p>
+<p>합은 묶이고 협력하는 대신 본래 역할이 묶이기도 하고, 충은 깨지고 흔들리는 대신 변화와 움직임이 생깁니다. 이것도 좋고 나쁨보다 무엇과 무엇이 만나는지가 중요합니다.</p>`,
+s:['천간합: 갑기·을경·병신·정임·무계','육충: 자오·축미·인신·묘유·진술·사해 (정반대)','삼합: 신자진·해묘미·인오술·사유축'],
+q:[{q:'갑(甲)과 합하는 천간은?',o:['을','기','경','신'],a:1,e:'갑기합 토입니다.'},{q:'인(寅)과 충하는 지지는?',o:['해','사','신','오'],a:2,e:'인신충입니다. 여섯 칸 떨어진 정반대 자리입니다.'}]},
+
+{t:'12운성',d:'기운이 태어나고 사라지는 열두 단계',k:'12운성 십이운성 장생 목욕 관대 건록 제왕 쇠 병 사 묘 절 태 양 포태법',
+b:`<p>사람이 태어나 자라고 늙고 죽어 다시 태어나듯, 천간의 기운도 열두 지지를 지나며 세지고 약해집니다. 이것을 <b>12운성</b>이라 합니다.</p>
+<p><b>장생</b>(태어남) → <b>목욕</b>(씻김, 불안정) → <b>관대</b>(옷을 갖춤) → <b>건록</b>(자립) → <b>제왕</b>(가장 셈) → <b>쇠</b>(기울기 시작) → <b>병</b>(아픔) → <b>사</b>(멈춤) → <b>묘</b>(저장) → <b>절</b>(끊김) → <b>태</b>(잉태) → <b>양</b>(길러짐)</p>
+<h3>장생 자리</h3>
+<div class="tw"><table><tr><th>양간</th><td>갑-해</td><td>병-인</td><td>무-인</td><td>경-사</td><td>임-신</td></tr><tr><th>음간</th><td>을-오</td><td>정-유</td><td>기-유</td><td>신-자</td><td>계-묘</td></tr></table></div>
+<p>양간은 장생 자리에서 지지 순서대로(자→축→인…) 나아가고, 음간은 거꾸로 나아갑니다. 예를 들어 갑목은 해에서 장생, 자에서 목욕, 축에서 관대, 인에서 건록, 묘에서 제왕입니다.</p>
+<p class="note">음간에 12운성을 따로 쓰는지는 학파마다 의견이 다릅니다. 처음에는 기운의 강약을 보는 참고 도구로 쓰세요.</p>`,
+s:['장생-목욕-관대-건록-제왕-쇠-병-사-묘-절-태-양','건록·제왕이면 그 자리에서 기운이 셈','양간은 순행, 음간은 역행'],
+q:[{q:'갑목의 장생 자리는?',o:['인','해','오','사'],a:1,e:'갑은 해에서 장생합니다.'},{q:'12운성에서 가장 기운이 센 단계는?',o:['장생','관대','제왕','묘'],a:2,e:'제왕이 정점이고, 다음부터 쇠로 기웁니다.'}]},
+
+{t:'신강·신약과 용신',d:'나의 힘을 재고 필요한 기운 찾기',k:'신강 신약 강약 득령 득지 득세 용신 희신 기신 구신 한신 억부 조후 통관 병약',
+b:`<p>일간이 사주 안에서 힘이 센지(<b>신강</b>) 약한지(<b>신약</b>)를 따집니다. 세 가지를 봅니다.</p>
+<div class="tw"><table><tr><th>득령</th><td>월지(태어난 계절)가 나를 돕는가. 가장 비중이 큼</td></tr><tr><th>득지</th><td>일지 등 지지에 내 뿌리(같은 오행)가 있는가</td></tr><tr><th>득세</th><td>나머지 글자 가운데 나를 돕는 비겁·인성이 많은가</td></tr></table></div>
+<h3>용신</h3>
+<p><b>용신(用神)</b>은 사주의 균형을 맞추는 데 가장 필요한 기운입니다. 찾는 방법이 몇 가지 있습니다.</p>
+<p>· <b>억부</b>: 강하면 덜어 주고(식상·재성·관성), 약하면 도와줌(인성·비겁)<br>· <b>조후</b>: 너무 춥거나 더우면 온도를 맞춤 (겨울생에게 화, 여름생에게 수)<br>· <b>통관</b>: 두 기운이 싸울 때 사이를 이어 줌 (금과 목이 싸우면 수)<br>· <b>병약</b>: 문제가 되는 기운(병)을 고치는 약을 찾음</p>
+<p>용신을 돕는 기운이 <b>희신</b>, 용신을 해치는 기운이 <b>기신</b>입니다.</p>`,
+s:['신강·신약: 득령(가장 중요)·득지·득세','용신 = 균형에 가장 필요한 기운','억부·조후·통관·병약'],
+q:[{q:'신강·신약을 볼 때 가장 비중이 큰 것은?',o:['득령','득지','득세','시주'],a:0,e:'월지, 곧 태어난 계절이 가장 큰 기준입니다.'},{q:'한겨울에 태어나 사주가 차가울 때 우선 찾는 용신 방법은?',o:['억부','조후','통관','병약'],a:1,e:'온도를 맞추는 조후입니다.'}]},
+
+{t:'격국',d:'사주의 큰 틀과 유형',k:'격국 격 정격 정관격 편관격 칠살격 정재격 편재격 식신격 상관격 정인격 편인격 건록격 양인격 월지 자평진전',
+b:`<p><b>격국(格局)</b>은 사주의 큰 틀입니다. 주로 <b>월지</b>의 기운(정기, 또는 천간에 드러난 지장간)이 일간에게 어떤 십신인지로 이름을 붙입니다.</p>
+<p>예: 갑목 일간이 유월(유금)에 태어나면 유의 정기 신금이 정관이므로 <b>정관격</b>입니다.</p>
+<h3>여덟 정격</h3>
+<p>정관격 · 편관격(칠살격) · 정재격 · 편재격 · 식신격 · 상관격 · 정인격 · 편인격<br><span class="note">월지가 비견·겁재이면 건록격·양인격(월겁격)이라 하여 따로 다룹니다.</span></p>
+<h3>격을 보는 까닭</h3>
+<p>격국은 그 사람이 사회에서 어떤 방식으로 쓰이는지, 타고난 그릇의 모양을 보여 줍니다. 『자평진전』은 정관·재성·인성·식신처럼 좋은 기운(선신)은 돕고(순용), 칠살·상관·편인·양인처럼 거친 기운은 다스려(역용) 쓰는 것이 좋다고 가르칩니다.</p>
+<p>격국을 깊이 공부하려면 고전강독실의 『자평진전』으로 이어 가세요.</p>`,
+s:['격국은 월지 기준으로 이름 붙임','정격 여덟 + 건록·양인','좋은 기운은 순용, 거친 기운은 역용 (자평진전)'],
+q:[{q:'격국을 정할 때 주로 보는 자리는?',o:['연지','월지','일지','시지'],a:1,e:'월지입니다.'},{q:'갑목 일간이 월지 유(정기 신금)라면?',o:['편관격','정관격','정재격','편인격'],a:1,e:'금극목으로 나를 극하고 음양이 다르니 정관, 정관격입니다.'}]},
+
+{t:'대운과 세운',d:'10년마다, 해마다 바뀌는 운의 흐름',k:'대운 세운 운 연운 순행 역행 대운수 월운',
+b:`<p>사주가 타고난 지도라면, <b>운</b>은 그 지도 위를 지나가는 계절입니다.</p>
+<h3>대운: 10년 단위</h3>
+<p>대운은 <b>월주에서 시작</b>해 간지를 하나씩 나아가거나(순행) 거슬러(역행) 갑니다.</p>
+<div class="tw"><table><tr><th>순행</th><td>양년생 남자, 음년생 여자</td></tr><tr><th>역행</th><td>음년생 남자, 양년생 여자</td></tr></table></div>
+<p class="note">양년은 연간이 양간(갑·병·무·경·임)인 해입니다. 대운이 시작되는 나이(대운수)는 태어난 날부터 다음(또는 이전) 절기까지의 날수를 3으로 나누어 구합니다.</p>
+<p>예: 월주가 병인인 양년생 남자라면 대운은 정묘 → 무진 → 기사 … 로, 여자라면 을축 → 갑자 → 계해 … 로 흐릅니다.</p>
+<h3>세운: 해마다</h3>
+<p>그해의 간지가 세운입니다. 2026년은 병오년, 2027년은 정미년입니다. 대운이라는 큰 계절 안에서 세운이 그해의 날씨처럼 작용한다고 봅니다.</p>
+<p>운을 볼 때도 원래 사주에 필요한 기운(용신)이 오는지, 어떤 글자와 합하고 충하는지를 봅니다.</p>`,
+s:['대운은 월주에서 출발, 10년 단위','양남음녀 순행, 음남양녀 역행','세운 = 그해의 간지'],
+q:[{q:'대운은 어느 기둥에서 출발하나요?',o:['연주','월주','일주','시주'],a:1,e:'월주에서 한 칸씩 나아가거나 거슬러 갑니다.'},{q:'양년생 남자의 대운 방향은?',o:['순행','역행','둘 다','없음'],a:0,e:'양남음녀는 순행입니다.'}]}
+];
+
+/* ---------- 저장 ---------- */
+const KEY='hakseup-v1';
+const st=Object.assign({done:{},right:0,total:0,memo:'',last:0},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+
+/* ---------- 방 목록 ---------- */
+const ROOMS=[
+ {id:'basic',n:'1',t:'기초이론학습실',d:'음양·오행부터 대운까지 13단원',c:'var(--c1)'},
+ {id:'quiz',n:'2',t:'문제풀이실',d:'무작위 문제로 외운 것 확인',c:'var(--hwa)'},
+ {id:'practice',n:'3',t:'명식실습실',d:'십신 찾기와 내 사주 세우기',c:'var(--mok)'},
+ {id:'gojeon',n:'4',t:'고전강독실',d:'자평진전·적천수·궁통보감·삼명통회',c:'var(--to)'},
+ {id:'nangsong',n:'5',t:'낭송실',d:'오행별 고전 구절 소리 내어 읽기',c:'var(--su)'},
+ {id:'note',n:'6',t:'학습노트',d:'진도·정답률·메모',c:'var(--geum)'},
+ {id:'helper',n:'?',t:'학습도우미',d:'모르는 것을 물어보세요. 어느 방에서든 오른쪽 아래 단추로도 부를 수 있습니다.',c:'var(--c1)',wide:1}
+];
+const $=s=>document.querySelector(s);
+function roomCards(){
+  $('#rooms').innerHTML=ROOMS.map(r=>`<button class="room${r.wide?' wide':''}" style="--rc:${r.c}" data-go="${r.id}"><span class="n">${r.n==='?'?'질문':r.n+'번 방'}</span><b>${r.t}</b><span>${r.d}</span>${r.id==='basic'?`<em>${Object.keys(st.done).length} / ${L.length} 단원 완료</em>`:''}</button>`).join('');
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;
+  if(g.dataset.go==='helper'){openHelp();return}
+  location.hash=g.dataset.go});
+
+/* ---------- 화면 전환 ---------- */
+let cur={view:'home'};
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let view='home',arg=null;
+  if(/^basic-\d+$/.test(h)){view='lesson';arg=+h.split('-')[1]}
+  else if(ROOMS.some(r=>r.id===h)&&h!=='helper')view=h;
+  cur={view,arg};
+  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===view));
+  const room=ROOMS.find(r=>r.id===view);
+  $('#ttl').textContent=view==='home'?'명리학 학습방':view==='lesson'?`${arg+1}. ${L[arg].t}`:room.t;
+  $('#back').hidden=view==='home';
+  if(view==='home')roomCards();
+  if(view==='basic')lessonList();
+  if(view==='lesson')showLesson(arg);
+  if(view==='quiz'&&!$('#quizBox').innerHTML)newQuiz();
+  if(view==='note')showNote();
+  window.scrollTo(0,0);
+}
+$('#back').onclick=()=>{location.hash=cur.view==='lesson'?'basic':''};
+addEventListener('hashchange',route);
+
+/* ---------- 기초이론 ---------- */
+function lessonList(){
+  $('#lessonList').innerHTML=L.map((l,i)=>`<button class="item${st.done[i]?' done':''}" data-go="basic-${i}"><span class="no">${st.done[i]?'✓':i+1}</span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('');
+}
+function quizHTML(q,id){
+  return `<div class="q" data-a="${q.a}" data-id="${id}"><p>${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" hidden>${q.e||''}</div></div>`;
+}
+function showLesson(i){
+  const l=L[i]; st.last=i; save();
+  $('#lessonView').innerHTML=`<h2>${l.t}</h2><p class="sub">${l.d}</p>${l.b}
+  <div class="sum"><b>핵심 정리</b><ul>${l.s.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <h3>확인 문제</h3>${l.q.map((q,j)=>quizHTML(q,'L'+i+'-'+j)).join('')}
+  <p class="note" id="doneMsg">${st.done[i]?'✓ 마친 단원입니다.':'두 문제를 모두 맞히면 완료로 표시됩니다.'}</p>
+  <div class="btns"><button class="btn" id="askLesson">이 단원 질문하기</button></div>
+  <div class="btns"><button class="btn" ${i?'':'disabled'} data-go="basic-${i-1}">← 이전 단원</button><button class="btn pri" ${i<L.length-1?'':'disabled'} data-go="basic-${i+1}">다음 단원 →</button></div>`;
+  $('#askLesson').onclick=()=>openHelp(`'${l.t}' 단원에서 궁금한 점: `);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const box=b.closest('.q');if(box.dataset.solved)return;
+  const a=+box.dataset.a, j=+b.dataset.j, ok=a===j;
+  box.dataset.solved=ok?'1':'0';
+  b.classList.add(ok?'right':'wrong'); if(!ok)box.querySelectorAll('.opt')[a].classList.add('right');
+  const fb=box.querySelector('.fb'); fb.hidden=false; fb.textContent=(ok?'정답입니다. ':'아쉬워요. ')+fb.textContent;
+  st.total++; if(ok)st.right++; save();
+  if(box.dataset.id.startsWith('L')){
+    const i=+box.dataset.id.slice(1).split('-')[0], all=[...document.querySelectorAll('#lessonView .q')];
+    if(all.every(q=>q.dataset.solved==='1')){st.done[i]=1;save();$('#doneMsg').textContent='✓ 단원을 마쳤습니다. 다음 단원으로 넘어가세요.'}
+    else if(all.every(q=>q.dataset.solved)){$('#doneMsg').innerHTML='틀린 문제가 있어요. 본문을 다시 읽고 <button class="chip" id="retry">다시 풀기</button>'; $('#retry').onclick=()=>showLesson(i)}
+  } else quizScore();
+});
+
+/* ---------- 문제풀이실 ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function mk(q,ans,pool,e){const o=shuffle([ans,...shuffle(pool.filter(x=>x!==ans)).slice(0,3)]);return{q,o,a:o.indexOf(ans),e}}
+const GEN={
+ '천간 오행':()=>{const i=Math.floor(Math.random()*10);return mk(`천간 ${S[i]}(${SH[i]})의 오행은?`,EN[sEl(i)],EN,`${S[i]}은 ${sYang(i)?'양':'음'}${EN[sEl(i)]}입니다.`)},
+ '지지':()=>{const i=Math.floor(Math.random()*12);return Math.random()<.5?mk(`지지 ${B[i]}(${BH[i]})의 띠는?`,ANI[i],ANI,`${B[i]}는 ${ANI[i]}띠입니다.`):mk(`지지 ${B[i]}(${BH[i]})의 오행은?`,EN[bElArr[i]],EN,`${B[i]}는 ${EN[bElArr[i]]}입니다.`)},
+ '상생상극':()=>{const i=Math.floor(Math.random()*5),g=Math.random()<.5;return mk(`${jo(EN[i],"이","가")} ${g?'생하는':'극하는'} 오행은?`,EN[(i+(g?1:2))%5],EN,`${EN[i]}${g?'생':'극'}${EN[(i+(g?1:2))%5]}입니다.`)},
+ '십신':()=>{const a=Math.floor(Math.random()*10),b=Math.floor(Math.random()*10),r=sipsin(a,b);return mk(`일간이 ${S[a]}(${sYang(a)?'양':'음'}${EN[sEl(a)]})일 때 ${S[b]}(${sYang(b)?"양":"음"}${jo(EN[sEl(b)],")은",")는")}?`,r,['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'],`관계와 음양으로 따지면 ${r}입니다.`)},
+ '합충':()=>{if(Math.random()<.5){const i=Math.floor(Math.random()*10),p=(i+5)%10;return mk(`천간 ${jo(S[i],"과","와")} 합하는 글자는?`,S[p],S.split(''),`${S[Math.min(i,p)]}${S[Math.max(i,p)]}합입니다.`)}const i=Math.floor(Math.random()*12),p=(i+6)%12;return mk(`지지 ${jo(B[i],"과","와")} 충하는 글자는?`,B[p],B.split(''),`${B[Math.min(i,p)]}${B[Math.max(i,p)]}충, 정반대 자리입니다.`)},
+ '지장간':()=>{const i=Math.floor(Math.random()*12);return mk(`지지 ${B[i]}의 정기(본기)는?`,MAIN[i],S.split(''),`${B[i]}의 정기는 ${MAIN[i]}입니다.`)}
+};
+let kinds=new Set(Object.keys(GEN));
+$('#quizKinds').innerHTML=Object.keys(GEN).map(k=>`<button class="chip" aria-pressed="true" data-k="${k}">${k}</button>`).join('');
+$('#quizKinds').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;const on=c.getAttribute('aria-pressed')!=='true';
+  if(!on&&kinds.size===1)return;c.setAttribute('aria-pressed',on);on?kinds.add(c.dataset.k):kinds.delete(c.dataset.k);newQuiz()};
+function newQuiz(){$('#quizBox').innerHTML=quizHTML(GEN[pick([...kinds])](),'Q');quizScore()}
+function quizScore(){$('#quizScore').textContent=st.total?`지금까지 ${st.total}문제 중 ${st.right}문제 정답`:''}
+$('#quizNext').onclick=newQuiz;
+
+/* ---------- 명식실습실 ---------- */
+$('#dayStem').innerHTML=R(0,10).map(i=>`<option value="${i}">${S[i]} ${SH[i]} (${sYang(i)?'양':'음'}${EN[sEl(i)]})</option>`).join('');
+function ssTable(){
+  const me=+$('#dayStem').value;
+  $('#ssTable').innerHTML=`<table><tr><th>천간</th><th>십신</th><th>지지</th><th>십신</th></tr>${R(0,12).map(i=>`<tr>${i<10?`<td>${el(S[i]+' '+SH[i],sEl(i))}</td><td>${i===me?'<b>나(일간)</b>':sipsin(me,i)}</td>`:'<td></td><td></td>'}<td>${el(B[i]+' '+BH[i],bElArr[i])}</td><td>${sipsin(me,S.indexOf(MAIN[i]))}</td></tr>`).join('')}</table>`;
+}
+$('#dayStem').onchange=ssTable; ssTable();
+
+/* ---------- 학습노트 ---------- */
+function showNote(){
+  $('#stDone').textContent=Object.keys(st.done).length; $('#stQuiz').textContent=st.total;
+  $('#stRate').textContent=st.total?Math.round(st.right/st.total*100)+'%':'-'; $('#memo').value=st.memo;
+}
+$('#memo').oninput=e=>{st.memo=e.target.value;save()};
+$('#goNext').onclick=()=>{const n=L.findIndex((_,i)=>!st.done[i]);location.hash='basic-'+(n<0?st.last:n)};
+$('#resetAll').onclick=()=>{if(confirm('마친 단원과 문제 기록, 메모를 모두 지울까요?')){localStorage.removeItem(KEY);location.reload()}};
+
+/* ---------- 학습도우미 ---------- */
+const TERMS=document.getElementById('terms').textContent.trim().split('\n').map(l=>{const [n,h,d,x]=l.split(' | ');return{n,h,d,x}}).filter(t=>t.d);
+const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const DOCS=L.map((l,i)=>({i,t:l.t,k:l.k,txt:strip(l.b)+' '+l.s.join(' ')}));
+const STEM_EL={갑목:0,을목:1,병화:2,정화:3,무토:4,기토:5,경금:6,신금:7,임수:8,계수:9};
+const BR_EL={자수:0,축토:1,인목:2,묘목:3,진토:4,사화:5,오화:6,미토:7,유금:9,술토:10,해수:11};
+const msgs=$('#msgs'); let history=[];
+const apiKey=()=>localStorage.getItem('hakseup-key')||'';
+function setMode(){$('#mode').textContent=apiKey()?'AI 답변 켜짐: Claude가 답합니다 (질문마다 API 요금 발생)':'자료 검색으로 답합니다 · 더 자세한 답은 위의 "AI 설정"에서 켤 수 있어요'}
+function add(cls,html,label){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=(label?`<small>${label}</small>`:'')+html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function greet(){msgs.innerHTML='';history=[];add('bot','안녕하세요. 명리학 학습도우미입니다.\n용어 뜻, 단원 내용, "갑목에게 경금은 무슨 십신?" 같은 질문을 해 보세요.','도우미')}
+const SUG=['오행 상생 순서가 뭐예요?','식신과 상관 차이','갑목에게 경금은 무슨 십신?','용신이 뭐예요?','자오충이 뭐예요?','대운은 어떻게 흘러가요?'];
+$('#sugg').innerHTML=SUG.map(s=>`<button class="chip" data-q="${s}">${s}</button>`).join('');
+$('#sugg').onclick=e=>{const c=e.target.closest('[data-q]');if(c)ask(c.dataset.q)};
+
+function localAnswer(q){
+  const out=[];
+  // 1) 십신 계산: "갑목 … 경금" 처럼 오행을 붙여 쓴 두 글자
+  const found=[...q.matchAll(/(갑목|을목|병화|정화|무토|기토|경금|신금|임수|계수|자수|축토|인목|묘목|진토|사화|오화|미토|유금|술토|해수)/g)].map(m=>m[1]);
+  if(found.length>=2&&STEM_EL[found[0]]!==undefined){
+    const me=STEM_EL[found[0]], w=found[1], o=STEM_EL[w]!==undefined?STEM_EL[w]:S.indexOf(MAIN[BR_EL[w]]);
+    const r=sipsin(me,o);
+    out.push(`<b>${found[0]} 일간에게 ${jo(w,"은","는")} ${r}입니다.</b>\n${found[0]}(${sYang(me)?"양":"음"}${jo(EN[sEl(me)],")과",")와")} ${w}${STEM_EL[w]===undefined?`(정기 ${MAIN[BR_EL[w]]})`:''}의 오행 관계와 음양을 따지면 ${jo(r,"이","가")} 됩니다. 명식실습실의 표에서 다른 글자도 확인해 보세요.`);
+  }
+  // 2) 용어와 단원 검색
+  const words=q.replace(/[?？.!,]/g,' ').split(/\s+/).map(w=>w.replace(/(은|는|이|가|을|를|과|와|의|에|에서|란|이란|이에요|예요|인가요|뭐예요|뭔가요|무엇|뭐)$/,'')).filter(w=>w.length>=2);
+  const tScore=TERMS.map(t=>{let s=0;for(const w of words){if(t.n===w)s+=10;else if(w.includes(t.n)&&t.n.length>=2)s+=6;else if(t.n.includes(w))s+=3;if(t.d.includes(w))s+=1}return{t,s}}).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s).slice(0,3);
+  for(const {t} of tScore)out.push(`<b>${t.n} (${t.h})</b>\n${t.d}${t.x?`\n예: ${t.x}`:''}`);
+  const dScore=DOCS.map(d=>{let s=0;for(const w of words){if(d.t.includes(w))s+=5;if(d.k.split(' ').includes(w))s+=4;else if(d.k.includes(w))s+=2;if(d.txt.includes(w))s+=1}return{d,s}}).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).slice(0,2);
+  for(const {d} of dScore){
+    const sents=strip(L[d.i].b.replace(/<table[\s\S]*?<\/table>/g,' ')).split(/(?<=[.다요])\s/).filter(s=>words.some(w=>s.includes(w))).slice(0,2).join(' ').slice(0,180);
+    out.push(`<b>기초이론 ${d.i+1}단원 「${d.t}」</b>\n${esc(sents||L[d.i].d)}\n<button class="go" data-go="basic-${d.i}">${d.t} 단원 열기 →</button>`);
+  }
+  if(!out.length)return '이 학습방 자료에서 맞는 답을 찾지 못했어요. 용어 이름을 넣어 다시 물어보시거나(예: "겁재가 뭐예요?"), 위의 "AI 설정"에서 AI 답변을 켜면 더 자유롭게 물어볼 수 있습니다.';
+  return out.join('\n\n');
+}
+
+let client=null, busy=false;
+async function aiAnswer(q,box){
+  if(!client){
+    const {default:Anthropic}=await import('https://esm.sh/@anthropic-ai/sdk');
+    client=new Anthropic({apiKey:apiKey(),dangerouslyAllowBrowser:true});
+  }
+  const where=cur.view==='lesson'?`학습자는 지금 기초이론 ${cur.arg+1}단원 「${L[cur.arg].t}」을 보고 있습니다.`:'';
+  const system=`당신은 사주명리학을 처음 배우는 중장년 학습자를 돕는 친절한 선생님입니다. 한국어 존댓말로, 쉬운 말과 생활 비유를 써서 답하세요. 한자 용어는 처음 나올 때 한글과 한자를 함께 쓰고 뜻을 풀어 주세요. 답은 휴대폰에서 읽기 좋게 짧은 문단 몇 개로 쓰고, 마크다운 기호(#, *, 표)는 쓰지 마세요. 학파마다 다른 내용은 다르다고 밝히세요. 운명을 단정하거나 겁주지 말고, 건강·돈·법률 결정은 전문가와 상의하라고 안내하세요. 이 학습방의 기초이론 단원은 ${L.map((l,i)=>`${i+1}.${l.t}`).join(', ')}이며, 관련 단원이 있으면 이름을 알려 주세요. ${where}`;
+  history.push({role:'user',content:q});
+  const stream=client.beta.messages.stream({
+    model:'claude-opus-5-5',max_tokens:16000,
+    output_config:{effort:'low'},
+    betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+    system,messages:history.slice(-12)
+  });
+  let text='';
+  stream.on('text',t=>{text+=t;box.lastChild.textContent=text;msgs.scrollTop=msgs.scrollHeight});
+  const fin=await stream.finalMessage();
+  if(fin.stop_reason==='refusal'&&!text){history.pop();throw new Error('refusal')}
+  history.push({role:'assistant',content:fin.content.filter(b=>b.type==='text')});
+  return text;
+}
+async function ask(q){
+  q=q.trim(); if(!q||busy)return;
+  add('me',esc(q)); $('#askIn').value='';
+  if(apiKey()){
+    busy=true;
+    const box=add('bot','','Claude · AI 답변'); const span=document.createElement('span'); span.textContent='생각하는 중…'; box.appendChild(span);
+    try{await aiAnswer(q,box)}
+    catch(err){
+      history=history.filter(m=>m.content!==q);
+      const s=err&&err.status;
+      span.textContent=(s===401?'API 키가 맞지 않습니다. AI 설정에서 키를 확인해 주세요.':/credit/i.test(err&&err.message||'')?'API 크레딧이 부족합니다.':s===429?'잠시 요청이 많습니다. 조금 뒤 다시 물어 주세요.':err&&err.message==='refusal'?'이 질문에는 AI가 답하지 않았습니다.':'AI 연결에 실패했습니다.')+' 대신 학습방 자료에서 찾은 답입니다.';
+      add('bot',localAnswer(q),'자료 검색');
+    }
+    busy=false;
+  } else add('bot',localAnswer(q),'자료 검색');
+}
+function openHelp(prefill){$('#help').classList.add('on');document.body.style.overflow='hidden';setMode();if(!msgs.children.length)greet();if(typeof prefill==='string'){$('#askIn').value=prefill}setTimeout(()=>$('#askIn').focus(),250)}
+function closeHelp(){$('#help').classList.remove('on');document.body.style.overflow=''}
+$('#fab').onclick=()=>openHelp();
+$('#hClose').onclick=closeHelp;
+$('#hClear').onclick=greet;
+$('#hSet').onclick=()=>{$('#setBox').classList.toggle('on');$('#keyIn').value=''};
+$('#keySave').onclick=()=>{const k=$('#keyIn').value.trim();if(!k)return;localStorage.setItem('hakseup-key',k);client=null;$('#setBox').classList.remove('on');setMode();add('bot','AI 답변을 켰습니다. 이제 질문하면 Claude가 답합니다.','도우미')};
+$('#keyDel').onclick=()=>{localStorage.removeItem('hakseup-key');client=null;$('#setBox').classList.remove('on');setMode();add('bot','API 키를 지웠습니다. 자료 검색으로 답합니다.','도우미')};
+$('#askForm').onsubmit=e=>{e.preventDefault();ask($('#askIn').value)};
+$('#askIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask($('#askIn').value)}};
+msgs.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeHelp()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp()});
+
+route();
+</script>
+</body>
+</html>

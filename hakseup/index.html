@@ -180,12 +180,20 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 </section>
 <section data-view="lesson" class="lesson" id="lessonView"></section>
 
-<!-- 2. 문제풀이실 -->
+<!-- 2. 문제풀이 및 복습실 -->
 <section data-view="quiz">
-  <p class="intro">기초이론에서 문제가 무작위로 나옵니다. 범위를 고르고 풀어 보세요.</p>
-  <div class="chips" id="quizKinds"></div>
+  <div class="ntabs" id="qModes" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <button class="ntab" data-qm="bank" aria-pressed="true">객관식 문제<small id="qmBank"></small></button>
+    <button class="ntab" data-qm="gen" aria-pressed="false">빠른 암기<small>무작위 반복</small></button>
+    <button class="ntab" data-qm="review" aria-pressed="false">오답 복습<small id="qmWrong"></small></button>
+  </div>
+  <p class="intro" id="qIntro"></p>
+  <div class="chips" id="bankUnits"></div>
+  <div class="chips" id="quizKinds" hidden></div>
+  <p class="note" id="qProg"></p>
   <div id="quizBox"></div>
-  <div class="btns"><button class="btn pri" id="quizNext">다음 문제</button></div>
+  <div class="btns" id="qBtns"><button class="btn pri" id="quizNext">다음 문제</button></div>
+  <div id="wrongList" hidden></div>
   <p class="note" id="quizScore"></p>
 </section>
 
@@ -227,7 +235,7 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
   <div class="hgrid" id="hjGrid"></div>
   <div class="card" style="margin-top:18px"><b>헷갈리기 쉬운 글자</b>
   <p style="margin:6px 0 0">戊 무(다섯째 천간) · 戌 술(개) · 戍 수(지킬)<br>己 기(몸) · 已 이(이미) · 巳 사(뱀)<br>未 미(아닐) · 末 말(끝) &nbsp;|&nbsp; 申 신(납) · 甲 갑(갑옷) · 由 유(말미암을)<br>干 간(방패) · 千 천(일천) · 于 우(어조사) &nbsp;|&nbsp; 辛 신(매울) · 幸 행(다행)</p></div>
-  <p class="note">문제풀이실에서 '한자' 범위를 고르면 훈과 음 맞히기 문제도 풀 수 있습니다.</p>
+  <p class="note">문제풀이 및 복습실의 '빠른 암기'에서 한자·사자성어 범위를 고르면 맞히기 문제도 풀 수 있습니다.</p>
   </div>
   <div id="nsPoem" hidden>
   <p class="intro">시경부터 당·송·명·청까지 중국의 명시 <b id="pN"></b>편입니다. 원문 아래 한글 독음과 우리말 풀이가 있습니다. 한 구절씩 소리 내어 읽고, 외운 시는 표시해 두세요.</p>
@@ -587,7 +595,7 @@ const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
 /* ---------- 방 목록 ---------- */
 const ROOMS=[
  {id:'basic',n:'1',t:'기초이론학습실',d:'음양·오행부터 대운까지 13단원',c:'var(--c1)'},
- {id:'quiz',n:'2',t:'문제풀이실',d:'무작위 문제로 외운 것 확인',c:'var(--hwa)'},
+ {id:'quiz',n:'2',t:'문제풀이 및 복습실',d:'객관식 문제, 빠른 암기, 틀린 문제 복습',c:'var(--hwa)'},
  {id:'practice',n:'3',t:'사주분석실습실',d:'십신 찾기와 내 사주 세우기',c:'var(--mok)'},
  {id:'gojeon',n:'4',t:'명리학 고전자료실',d:'자평진전·적천수·궁통보감·삼명통회',c:'var(--to)'},
  {id:'nangsong',n:'5',t:'낭송&한자',d:'명리 한자·사자성어, 중국 명시 41편, 고전 낭송',c:'var(--su)'},
@@ -617,7 +625,7 @@ function route(){
   if(view==='home')roomCards();
   if(view==='basic')lessonList();
   if(view==='lesson')showLesson(arg);
-  if(view==='quiz'&&!$('#quizBox').innerHTML)newQuiz();
+  if(view==='quiz'){qCounts();if(qMode==='review')newQuiz()}
   if(view==='note')showNote();
   window.scrollTo(0,0);
 }
@@ -628,7 +636,9 @@ addEventListener('hashchange',route);
 function lessonList(){
   $('#lessonList').innerHTML=L.map((l,i)=>`<button class="item${st.done[i]?' done':''}" data-go="basic-${i}"><span class="no">${st.done[i]?'✓':i+1}</span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('');
 }
+const QMAP={};
 function quizHTML(q,id){
+  QMAP[id]=q;
   return `<div class="q" data-a="${q.a}" data-id="${id}"><p>${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" hidden>${q.e||''}</div></div>`;
 }
 function showLesson(i){
@@ -655,7 +665,8 @@ document.addEventListener('click',e=>{
     const i=+box.dataset.id.slice(1).split('-')[0], all=[...document.querySelectorAll('#lessonView .q')];
     if(all.every(q=>q.dataset.solved==='1')){st.done[i]=1;save();$('#doneMsg').textContent='✓ 단원을 마쳤습니다. 다음 단원으로 넘어가세요.'}
     else if(all.every(q=>q.dataset.solved)){$('#doneMsg').innerHTML='틀린 문제가 있어요. 본문을 다시 읽고 <button class="chip" id="retry">다시 풀기</button>'; $('#retry').onclick=()=>showLesson(i)}
-  } else quizScore();
+  }
+  quizAnswered(box.dataset.id,ok);
 });
 
 /* ---------- 명리 한자 ---------- */
@@ -1235,7 +1246,7 @@ $('#pDet').onclick=e=>{
 renderPoems();
 renderHJ();
 
-/* ---------- 문제풀이실 ---------- */
+/* ---------- 문제풀이 및 복습실 ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 function mk(q,ans,pool,e){const o=shuffle([ans,...shuffle(pool.filter(x=>x!==ans)).slice(0,3)]);return{q,o,a:o.indexOf(ans),e}}
@@ -1249,13 +1260,140 @@ const GEN={
  '사자성어':()=>{const x=pick(SJ);return Math.random()<.5?mk(`${x.c} 의 뜻은?`,x.m,SJ.map(y=>y.m),x.y):mk(`${x.c} 는 어떻게 읽나요?`,x.r,SJ.map(y=>y.r),x.m)},
  '지장간':()=>{const i=Math.floor(Math.random()*12);return mk(`지지 ${B[i]}의 정기(본기)는?`,MAIN[i],S.split(''),`${B[i]}의 정기는 ${MAIN[i]}입니다.`)}
 };
+/* 객관식 문제은행: 단원번호(0~12, 13=고전·사자성어)|문제|보기1;보기2;보기3;보기4|정답 번호(1~4)|해설 */
+const BANK_SRC=`0|음양에 대한 설명으로 옳은 것은?|음양은 서로 기대며 바뀌는 짝이다;양은 좋고 음은 나쁘다;음양은 천간에만 있다;음은 움직임, 양은 고요함이다|1|음양은 좋고 나쁨이 아니라 서로를 이루는 짝입니다. 양이 움직임, 음이 고요함입니다.
+0|음간으로만 묶인 것은?|을·정·기;갑·병·무;갑·을·병;경·임·갑|1|양간은 갑·병·무·경·임, 음간은 을·정·기·신·계입니다.
+0|양지로만 묶인 것은?|자·인·진;축·묘·사;자·축·인;미·유·해|1|양지는 자·인·진·오·신·술입니다.
+0|양의 성질이 아닌 것은?|안으로 모임;밝음;움직임;밖으로 뻗음|1|안으로 모이는 것은 음의 성질입니다.
+0|십신을 볼 때 음양을 바꿔 쓰는 경우가 많은 지지는?|사·오·해·자;인·묘·신·유;진·술·축·미;자·축·인·해|1|사·오·해·자는 속 기운(지장간 정기)의 음양이 겉과 반대라서 사·해를 양, 오·자를 음으로 바꿔 쓰기도 합니다.
+1|상생 순서로 옳은 것은?|목→화→토→금→수;목→토→수→화→금;화→목→토→수→금;금→목→토→화→수|1|나무가 불을, 불이 흙을, 흙이 쇠를, 쇠가 물을, 물이 나무를 낳습니다.
+1|'금극목'의 뜻은?|금이 목을 누른다;금이 목을 낳는다;목이 금을 누른다;금과 목이 합한다|1|도끼(금)가 나무(목)를 베는 관계입니다.
+1|화(火)를 낳아 주는 오행은?|목;토;금;수|1|목생화: 나무가 타서 불이 됩니다.
+1|토(土)를 누르는 오행은?|목;화;금;수|1|목극토: 나무뿌리가 흙을 파고듭니다.
+1|가을과 짝이 되는 오행은?|금;목;화;수|1|봄 목, 여름 화, 가을 금, 겨울 수, 환절기 토입니다.
+1|상극을 바르게 쓴 것은?|수극화;화극수;목극금;토극목|1|물이 불을 끕니다. 나머지는 방향이 거꾸로입니다.
+2|양화(陽火)에 해당하는 천간은?|병;정;무;임|1|병은 양화(태양), 정은 음화(촛불)입니다.
+2|계(癸)의 오행과 음양은?|음수;양수;음금;양목|1|임은 양수, 계는 음수입니다.
+2|'큰 산'에 비유되는 천간은?|무;기;경;갑|1|무는 양토로 큰 산, 기는 음토로 논밭입니다.
+2|사주에서 '나'를 나타내는 글자는?|일간;연간;월지;시지|1|태어난 날의 천간, 곧 일간이 나입니다.
+2|경(庚)과 오행은 같고 음양이 다른 천간은?|신;임;무;갑|1|경신은 금이며, 경은 양금, 신은 음금입니다.
+3|묘(卯)의 띠는?|토끼;호랑이;용;닭|1|자쥐, 축소, 인범, 묘토끼 순서입니다.
+3|진·술·축·미의 공통 오행은?|토;목;금;수|1|각 계절의 끝, 환절기 토입니다.
+3|인월(寅月)이 시작되는 절기는?|입춘;경칩;동지;설날|1|명리의 한 해와 인월은 입춘(2월 4일 무렵)에 시작합니다.
+3|여름을 이루는 지지 셋은?|사·오·미;인·묘·진;신·유·술;해·자·축|1|사오미는 여름(화)입니다.
+3|오(午)시는 대략 몇 시인가?|11~13시;23~1시;5~7시;17~19시|1|자시가 23~1시이고 두 시간씩 나아가 오시는 한낮 11~13시입니다.
+3|유(酉)의 오행은?|금;목;화;토|1|신유술은 가을, 금입니다.
+4|육십갑자가 60개인 까닭은?|10과 12가 다시 처음 짝으로 돌아오는 데 60번이 걸려서;한 해가 60일이라서;오행이 60개라서;음양이 60쌍이라서|1|천간 10과 지지 12의 최소공배수가 60입니다.
+4|을축 다음 간지는?|병인;병자;을인;정묘|1|천간과 지지가 함께 하나씩 나아갑니다.
+4|존재하지 않는 간지는?|갑축;갑자;을축;병인|1|양간 갑은 양지와만 짝이 되므로 음지 축과는 짝이 없습니다.
+4|계해 다음 간지는?|갑자;갑축;임술;을자|1|계해는 60번째, 그다음은 다시 갑자입니다.
+4|만 60세를 '회갑'이라 부르는 까닭은?|태어난 해의 간지가 다시 돌아와서;60세에 은퇴해서;갑목이 60개라서;대운이 끝나서|1|60년이 지나면 태어난 해와 같은 간지의 해가 옵니다.
+5|연주(태어난 해의 기둥)가 바뀌는 기준은?|입춘;양력 1월 1일;설날;동지|1|연주는 입춘에 바뀝니다. 2월 3일생은 아직 전 해의 띠입니다.
+5|일지(태어난 날의 지지)가 나타내는 자리는?|배우자;조상;자녀;부모·형제|1|일주는 나와 배우자 자리입니다.
+5|팔자는 몇 글자인가?|8;4;10;12|1|기둥 넷(사주)에 글자가 둘씩, 여덟 글자입니다.
+5|월주가 바뀌는 기준은?|절기;음력 초하루;양력 1일;보름|1|월주는 입춘·경칩·청명 같은 절기로 바뀝니다.
+5|사주 전체 힘의 기준이 되는 자리는?|월지;연간;시간;연지|1|월지는 태어난 계절이라 가장 비중이 큽니다.
+6|나를 생하는 오행 중 음양이 같은 십신은?|편인;정인;식신;편재|1|나를 생하는 것은 인성, 음양이 같으면 편인입니다.
+6|일간 갑목에게 기토는?|정재;편재;정관;식신|1|목극토로 내가 극하고, 갑은 양·기는 음이라 정재입니다.
+6|식상(식신·상관)이 뜻하는 것은?|표현과 재능;직장과 명예;학문과 어머니;재물과 결과|1|식상은 내가 낳는 기운으로 표현·재능·말입니다.
+6|일간 임수에게 무토는?|편관;정관;편재;편인|1|토극수로 나를 극하고, 둘 다 양이라 편관(칠살)입니다.
+6|관성을 이루는 십신 짝은?|편관·정관;편재·정재;편인·정인;비견·겁재|1|나를 극하는 오행이 관성입니다.
+6|'칠살(七殺)'의 다른 이름은?|편관;정관;상관;겁재|1|편관을 칠살이라고도 부릅니다.
+7|오(午)의 정기(본기)는?|정;병;기;계|1|오의 지장간은 병·기·정이며 정기는 정화입니다.
+7|사(巳)의 지장간이 아닌 것은?|계;무;경;병|1|사의 지장간은 무·경·병입니다.
+7|지장간의 순서로 옳은 것은?|여기→중기→정기;정기→중기→여기;중기→여기→정기;여기→정기→중기|1|앞 계절의 남은 기운, 섞인 기운, 주인 기운 순서입니다.
+7|신(申)의 지장간은?|무·임·경;무·경·병;을·계·무;정·을·기|1|신의 지장간은 무·임·경입니다.
+7|해(亥)의 정기는?|임;계;갑;무|1|해의 지장간은 무·갑·임이며 정기는 임수입니다.
+8|병신합(丙辛合)으로 생기는 오행은?|수;목;화;금|1|갑기토, 을경금, 병신수, 정임목, 무계화입니다.
+8|지지 육합이 아닌 것은?|묘·유;자·축;인·해;오·미|1|묘유는 육충입니다.
+8|삼합 해묘미가 이루는 국은?|목국;수국;화국;금국|1|가운데 글자 묘(목)가 중심인 목국입니다.
+8|진(辰)과 충하는 지지는?|술;축;미;해|1|정반대 자리, 진술충입니다.
+8|인·사·신이 모두 모인 것을 무엇이라 하나?|삼형;삼합;방합;육해|1|인사신, 축술미가 대표적인 삼형입니다.
+8|방합 신유술이 이루는 오행은?|금;토;수;화|1|같은 계절(가을) 세 글자가 모여 금이 됩니다.
+9|12운성 순서로 옳은 것은?|장생→목욕→관대→건록→제왕;장생→관대→목욕→제왕→건록;목욕→장생→건록→관대→제왕;태→양→장생→제왕→목욕|1|태어나 씻고 옷을 갖추고 자립해 가장 강해지는 순서입니다.
+9|병화의 장생 자리는?|인;해;사;신|1|양간의 장생은 갑-해, 병·무-인, 경-사, 임-신입니다.
+9|경금의 장생 자리는?|사;신;인;해|1|경금은 사에서 장생합니다.
+9|갑목의 제왕 자리는?|묘;인;진;해|1|갑목은 해 장생, 자 목욕, 축 관대, 인 건록, 묘 제왕입니다.
+9|12운성의 묘(墓)가 뜻하는 것은?|저장, 창고;태어남;가장 강함;씻김|1|기운을 거두어 넣어 두는 단계입니다.
+10|득령(得令)이란?|월지가 일간을 도움;일지에 뿌리가 있음;천간에 비겁이 많음;시주가 일간을 도움|1|태어난 달의 기운이 나를 돕는 것으로 강약 판단에서 가장 중요합니다.
+10|신강한 사주에 억부 용신으로 쓰기 어려운 기운은?|인성;식상;재성;관성|1|신강하면 덜어 주는 식상·재성·관성을 쓰고, 나를 돕는 인성은 피합니다.
+10|용신을 돕는 기운의 이름은?|희신;기신;구신;한신|1|용신을 돕는 것이 희신, 해치는 것이 기신입니다.
+10|금과 목이 싸울 때 통관 용신은?|수;화;토;금|1|금생수, 수생목으로 수가 둘을 잇습니다.
+10|한여름에 태어나 사주가 뜨겁고 메마를 때 조후로 먼저 찾는 기운은?|수;화;목;토|1|뜨거우면 물로 식혀 온도를 맞춥니다.
+11|격국을 정할 때 주로 보는 자리는?|월지;연지;일지;시지|1|월지의 기운이 일간에게 어떤 십신인지로 격을 정합니다.
+11|병화 일간이 자월(子月, 정기 계수)에 태어나면?|정관격;편관격;정재격;정인격|1|수극화로 나를 극하고, 병은 양·계는 음이라 정관입니다.
+11|『자평진전』에서 역용(다스려 씀)하는 기운이 아닌 것은?|정관;칠살;상관;양인|1|정관·재성·인성·식신은 순용, 칠살·상관·편인·양인은 역용합니다.
+11|월지가 일간과 같은 오행·같은 음양(비견)이면 무슨 격이라 하나?|건록격;정관격;식신격;편인격|1|월지가 비견이면 건록격, 겁재면 양인격(월겁격)이라 합니다.
+11|무토 일간이 신월(申月, 정기 경금)에 태어나면?|식신격;상관격;편재격;편인격|1|토생금으로 내가 낳고, 둘 다 양이라 식신입니다.
+12|음년생 남자의 대운 방향은?|역행;순행;해마다 바뀜;정해지지 않음|1|양남음녀는 순행, 음남양녀는 역행입니다.
+12|대운 한 칸은 몇 년인가?|10년;1년;5년;12년|1|대운은 10년 단위로 바뀝니다.
+12|월주가 갑자인 양년생 남자의 첫 대운은?|을축;계해;갑자;병인|1|양년생 남자는 순행이라 월주 다음 간지부터 갑니다.
+12|2026년의 세운(그해 간지)은?|병오;을사;정미;갑진|1|2025 을사, 2026 병오, 2027 정미입니다.
+12|대운이 시작되는 나이(대운수)를 구하는 법은?|절기까지 날수를 3으로 나눈다;태어난 달을 2로 나눈다;나이를 10으로 나눈다;띠의 순서를 센다|1|태어난 날부터 다음(또는 이전) 절기까지의 날수를 3으로 나눕니다.
+13|월지를 기준으로 격국과 용신을 잡는 법의 교과서는?|자평진전;적천수;궁통보감;삼명통회|1|청나라 심효첨의 『자평진전』입니다.
+13|열 일간이 열두 달에 무엇이 필요한지(조후)를 정리한 책은?|궁통보감;자평진전;적천수;연해자평|1|『궁통보감』은 조후의 책입니다.
+13|짧은 시구에 오행의 흐름과 강약의 이치를 담은 책은?|적천수;궁통보감;삼명통회;자평진전|1|『적천수』는 짧은 구절과 그 해설로 이루어져 있습니다.
+13|육십 일주와 태어난 시간별 풀이로 잘 알려진 책은?|삼명통회;자평진전;궁통보감;적천수|1|명나라 만민영의 『삼명통회』입니다.
+13|傷官見官(상관견관)의 뜻은?|상관이 정관을 만나 부딪힌다;상관이 재물을 낳는다;상관이 인성을 찬다;식신이 칠살을 누른다|1|틀을 깨는 상관과 규칙인 정관이 부딪히는 짜임입니다.
+13|調候用神(조후용신)의 뜻은?|사주의 온도를 맞추는 용신;강약을 맞추는 용신;싸움을 이어 주는 용신;병을 고치는 용신|1|추우면 화, 더우면 수로 온도를 맞춥니다.
+13|木火通明(목화통명)의 뜻은?|목 일간이 화를 만나 총명함이 드러난다;나무가 많아 불이 꺼진다;물이 많아 나무가 뜬다;쇠가 나무를 벤다|1|장작에 불이 붙어 방이 환해지는 장면을 떠올리세요.
+13|財多身弱(재다신약)의 뜻은?|재물은 많은데 일간이 약하다;나도 강하고 재물도 많다;형제가 재물을 다툰다;재물이 명예를 낳는다|1|보물산 앞에서 지게질할 힘이 없는 모습입니다.`;
+const UNITS=[...L.map((l,i)=>`${i+1}. ${l.t}`),'고전·사자성어'];
+const BANK=BANK_SRC.split('\n').map((line,n)=>{const [u,q,o,a,e]=line.split('|');return{id:'B'+n,u:+u,q,o:o.split(';'),a:+a-1,e}});
+st.bankOk=st.bankOk||{}; st.wrong=st.wrong||{};
+let qMode='bank', bUnit='전체', reviewQ=null;
+const hashId=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'G'+(h>>>0).toString(36)};
+function bankPool(){return BANK.filter(b=>bUnit==='전체'||b.u===+bUnit)}
+function shuffleQ(b){const idx=shuffle([0,1,2,3]);return{q:b.q,o:idx.map(i=>b.o[i]),a:idx.indexOf(b.a),e:b.e}}
+$('#bankUnits').innerHTML=['전체',...UNITS.map((_,i)=>i)].map(u=>`<button class="chip" data-bu="${u}" aria-pressed="${u==='전체'}">${u==='전체'?'전체':UNITS[u]}</button>`).join('');
 let kinds=new Set(Object.keys(GEN));
 $('#quizKinds').innerHTML=Object.keys(GEN).map(k=>`<button class="chip" aria-pressed="true" data-k="${k}">${k}</button>`).join('');
+function qCounts(){$('#qmBank').textContent=`${BANK.length}문제 · 맞힘 ${BANK.filter(b=>st.bankOk[b.id]).length}`;$('#qmWrong').textContent=`복습할 문제 ${Object.keys(st.wrong).length}개`}
+function setQMode(m){
+  qMode=m; $('#qModes').querySelectorAll('.ntab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.qm===m));
+  $('#bankUnits').hidden=m!=='bank'; $('#quizKinds').hidden=m!=='gen'; $('#wrongList').hidden=m!=='review';
+  $('#qIntro').textContent={bank:'기초이론 13단원과 고전·사자성어에서 고른 객관식 문제입니다. 단원을 고르면 아직 맞히지 못한 문제부터 나옵니다. 틀린 문제는 오답 복습으로 모입니다.',gen:'천간, 지지, 십신, 합충, 한자, 사자성어 문제가 끝없이 무작위로 나옵니다. 반복해서 손에 익히세요.',review:'틀렸던 문제를 다시 풉니다. 맞히면 복습 목록에서 빠집니다. 아래에서 오답 노트를 볼 수도 있습니다.'}[m];
+  newQuiz();
+}
+$('#qModes').onclick=e=>{const b=e.target.closest('[data-qm]');if(b)setQMode(b.dataset.qm)};
+$('#bankUnits').onclick=e=>{const c=e.target.closest('[data-bu]');if(!c)return;bUnit=c.dataset.bu;$('#bankUnits').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));newQuiz()};
 $('#quizKinds').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;const on=c.getAttribute('aria-pressed')!=='true';
   if(!on&&kinds.size===1)return;c.setAttribute('aria-pressed',on);on?kinds.add(c.dataset.k):kinds.delete(c.dataset.k);newQuiz()};
-function newQuiz(){$('#quizBox').innerHTML=quizHTML(GEN[pick([...kinds])](),'Q');quizScore()}
-function quizScore(){$('#quizScore').textContent=st.total?`지금까지 ${st.total}문제 중 ${st.right}문제 정답`:''}
+function newQuiz(){
+  qCounts(); $('#qBtns').hidden=false;
+  if(qMode==='bank'){
+    const pool=bankPool(), left=pool.filter(b=>!st.bankOk[b.id]);
+    const b=pick(left.length?left:pool);
+    $('#qProg').textContent=`${bUnit==='전체'?'전체':UNITS[bUnit]} · ${pool.length}문제 중 ${pool.length-left.length}문제 맞힘${left.length?'':' · 모두 맞혔습니다! 다시 풀어 보세요'}`;
+    $('#quizBox').innerHTML=quizHTML(shuffleQ(b),b.id);
+  } else if(qMode==='gen'){
+    const q=GEN[pick([...kinds])]();$('#qProg').textContent='';
+    $('#quizBox').innerHTML=quizHTML(q,hashId(q.q));
+  } else {
+    const ids=Object.keys(st.wrong);
+    renderWrong();
+    if(!ids.length){$('#qProg').textContent='';$('#quizBox').innerHTML='<div class="card">복습할 문제가 없습니다. 틀린 문제가 생기면 여기에 모입니다.</div>';$('#qBtns').hidden=true;return}
+    const others=ids.filter(id=>id!==reviewQ), id=pick(others.length?others:ids), w=st.wrong[id]; reviewQ=id;
+    $('#qProg').textContent=`복습할 문제 ${ids.length}개 · 틀린 횟수 ${w.n||1}번`;
+    $('#quizBox').innerHTML=quizHTML(shuffleQ({q:w.q,o:w.o,a:w.a,e:w.e}),id);
+  }
+  quizScore();
+}
+function quizAnswered(id,ok){
+  const q=QMAP[id]; if(!q)return;
+  if(id.startsWith('B')&&ok)st.bankOk[id]=1;
+  if(!ok){const w=st.wrong[id];st.wrong[id]={q:q.q,o:q.o,a:q.a,e:q.e||'',n:(w&&w.n||0)+1,src:id[0]==='B'?(UNITS[BANK[+id.slice(1)].u]):id[0]==='L'?'기초이론 확인 문제':'빠른 암기'}}
+  else if(qMode==='review'&&location.hash==='#quiz'&&st.wrong[id])delete st.wrong[id];
+  save(); qCounts(); quizScore(); if(qMode==='review'&&location.hash==='#quiz')renderWrong();
+}
+function renderWrong(){
+  const ids=Object.keys(st.wrong);
+  $('#wrongList').innerHTML=ids.length?`<h3 style="margin-top:22px">오답 노트 (${ids.length})</h3>`+ids.map(id=>{const w=st.wrong[id];return `<div class="entry"><div class="meta"><span class="tagb">${esc(w.src||'')}</span><span>틀린 횟수 ${w.n||1}</span></div><b>${esc(w.q)}</b><p>정답: ${esc(w.o[w.a])}${w.e?'\n'+esc(w.e):''}</p><div class="act"><button data-wd="${id}">목록에서 빼기</button></div></div>`}).join(''):'';
+}
+$('#wrongList').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;delete st.wrong[b.dataset.wd];save();newQuiz()};
+function quizScore(){$('#quizScore').textContent=st.total?`지금까지 푼 문제 ${st.total}개 중 ${st.right}개 정답 (${Math.round(st.right/st.total*100)}%)`:''}
 $('#quizNext').onclick=newQuiz;
+setQMode('bank');
 
 /* ---------- 사주분석실습실 ---------- */
 $('#dayStem').innerHTML=R(0,10).map(i=>`<option value="${i}">${S[i]} ${SH[i]} (${sYang(i)?'양':'음'}${EN[sEl(i)]})</option>`).join('');

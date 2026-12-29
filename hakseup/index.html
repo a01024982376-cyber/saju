@@ -78,6 +78,25 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 .chip{min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:4px 14px;cursor:pointer;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .note{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+/* 나만의 명리학 */
+.ntabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+@media (min-width:700px){.ntabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ntab{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:700;font-size:15px;line-height:1.35;padding:6px 8px}
+.ntab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.ntab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ntab[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.nform{display:grid;gap:8px}
+.nform input,.nform select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:16px}
+.nform textarea{min-height:140px}
+.entry{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;margin:10px 0}
+.entry .meta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.entry .meta .tagb{border:1px solid var(--line);border-radius:99px;padding:0 8px;background:var(--panel)}
+.entry b{display:block;font-size:17px;margin-top:2px}
+.entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .act{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.entry .act button{border:1px solid var(--line);border-radius:99px;background:var(--panel);min-height:36px;padding:0 12px;font-size:14px;cursor:pointer}
+.m.bot .save{display:inline-block;margin:8px 6px 0 0;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:4px 12px;font-size:14px;cursor:pointer}
 
 /* 학습도우미 */
 .fab{position:fixed;right:16px;bottom:calc(16px + var(--sb));z-index:30;min-height:56px;padding:0 22px;border:0;border-radius:99px;background:var(--c1);color:var(--bg);font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
@@ -168,7 +187,7 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
   <a class="link" href="https://a01024982376-cyber.github.io/saju/dongyang/">동양학 강의: 도학과 술학, 사주학의 역사 →</a>
 </section>
 
-<!-- 6. 학습노트 -->
+<!-- 6. 나만의 명리학 -->
 <section data-view="note">
   <div class="stat">
     <div><b id="stDone">0</b><span>마친 단원 / 13</span></div>
@@ -176,10 +195,20 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
     <div><b id="stRate">-</b><span>정답률</span></div>
   </div>
   <div class="btns"><button class="btn pri" id="goNext">이어서 공부하기</button></div>
-  <h3>메모</h3>
-  <p class="note">이 휴대폰 브라우저에만 저장됩니다.</p>
-  <textarea id="memo" placeholder="외울 것, 궁금한 것, 내 사주에서 발견한 것을 적어 두세요."></textarea>
-  <div class="btns"><button class="btn" id="resetAll">학습 기록 지우기</button></div>
+  <div class="ntabs" id="ntabs"></div>
+  <p class="note" id="nDesc"></p>
+  <form class="nform card" id="nForm">
+    <select id="nBook" hidden></select>
+    <input id="nTitle" autocomplete="off">
+    <textarea id="nBody"></textarea>
+    <div class="btns" style="margin:0"><button class="btn pri" id="nSave">기록하기</button><button type="button" class="btn" id="nCancel" hidden>고치기 취소</button></div>
+  </form>
+  <div class="chips" id="nFilter"></div>
+  <input type="search" id="nSearch" placeholder="기록 안에서 찾기" style="width:100%;min-height:46px;border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:6px 14px;font-size:16px">
+  <div id="nList"></div>
+  <h3 style="margin-top:26px">기록 보관</h3>
+  <p class="note">모든 기록은 이 휴대폰 브라우저에만 저장됩니다. 브라우저 기록을 지우면 함께 사라지니 가끔 파일로 내려받아 두세요.</p>
+  <div class="btns"><button class="btn" id="nExport">기록 전체 내려받기</button><button class="btn" id="resetAll">진도·문제 기록 지우기</button></div>
 </section>
 </main>
 
@@ -500,7 +529,7 @@ const ROOMS=[
  {id:'practice',n:'3',t:'사주분석실습실',d:'십신 찾기와 내 사주 세우기',c:'var(--mok)'},
  {id:'gojeon',n:'4',t:'명리학 고전자료실',d:'자평진전·적천수·궁통보감·삼명통회',c:'var(--to)'},
  {id:'nangsong',n:'5',t:'낭송실',d:'오행별 고전 구절 소리 내어 읽기',c:'var(--su)'},
- {id:'note',n:'6',t:'학습노트',d:'진도·정답률·메모',c:'var(--geum)'},
+ {id:'note',n:'6',t:'나만의 명리학',d:'공부 기록·어려운 개념·나의 해석·고전 핵심',c:'var(--geum)'},
  {id:'helper',n:'?',t:'학습도우미',d:'모르는 것을 물어보세요. 어느 방에서든 오른쪽 아래 단추로도 부를 수 있습니다.',c:'var(--c1)',wide:1}
 ];
 const $=s=>document.querySelector(s);
@@ -546,9 +575,11 @@ function showLesson(i){
   <div class="sum"><b>핵심 정리</b><ul>${l.s.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <h3>확인 문제</h3>${l.q.map((q,j)=>quizHTML(q,'L'+i+'-'+j)).join('')}
   <p class="note" id="doneMsg">${st.done[i]?'✓ 마친 단원입니다.':'두 문제를 모두 맞히면 완료로 표시됩니다.'}</p>
-  <div class="btns"><button class="btn" id="askLesson">이 단원 질문하기</button></div>
+  <div class="btns"><button class="btn" id="askLesson">이 단원 질문하기</button><button class="btn" id="hardLesson">어려운 개념으로 저장</button><button class="btn" id="studyLesson">공부한 내용 기록</button></div>
   <div class="btns"><button class="btn" ${i?'':'disabled'} data-go="basic-${i-1}">← 이전 단원</button><button class="btn pri" ${i<L.length-1?'':'disabled'} data-go="basic-${i+1}">다음 단원 →</button></div>`;
   $('#askLesson').onclick=()=>openHelp(`'${l.t}' 단원에서 궁금한 점: `);
+  $('#hardLesson').onclick=e=>{addNote('hard',{title:`${i+1}단원 ${l.t}`,body:'핵심 정리\n· '+l.s.join('\n· ')+'\n\n어려운 점: '});e.target.textContent='✓ 저장했습니다'};
+  $('#studyLesson').onclick=()=>{nKind='study';location.hash='note';setTimeout(()=>{$('#nTitle').value=`${i+1}단원 ${l.t}`;$('#nBody').focus()},50)};
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('.opt');if(!b)return;
@@ -593,14 +624,62 @@ function ssTable(){
 }
 $('#dayStem').onchange=ssTable; ssTable();
 
-/* ---------- 학습노트 ---------- */
+/* ---------- 나만의 명리학: 진도 ---------- */
 function showNote(){
   $('#stDone').textContent=Object.keys(st.done).length; $('#stQuiz').textContent=st.total;
-  $('#stRate').textContent=st.total?Math.round(st.right/st.total*100)+'%':'-'; $('#memo').value=st.memo;
+  $('#stRate').textContent=st.total?Math.round(st.right/st.total*100)+'%':'-';
+  renderNotes();
 }
-$('#memo').oninput=e=>{st.memo=e.target.value;save()};
+/* ---------- 나만의 명리학: 네 가지 기록장 ---------- */
+const NK={
+ study:{t:'공부한 내용 기록',s:'날짜별 공부 일지',d:'오늘 무엇을 공부했는지, 새로 알게 된 것을 날짜와 함께 남겨 두세요.',ti:'제목 (예: 7단원 십신)',bo:'공부한 내용, 새로 알게 된 것'},
+ hard:{t:'어려운 개념 저장',s:'다시 볼 개념',d:'헷갈리는 개념을 모아 두고, 이해가 되면 "이해했어요"를 누르세요. 단원 화면과 학습도우미 답변에서도 바로 저장할 수 있습니다.',ti:'개념 이름 (예: 상관견관)',bo:'무엇이 어려운지, 지금까지 이해한 것'},
+ interp:{t:'나만의 해석 노트',s:'내 눈으로 읽은 사주',d:'내 사주나 가족·지인의 사주, 일주, 십신을 나만의 말로 풀어 보세요.',ti:'제목 (예: 내 사주, 병화 일간 정미 일주)',bo:'나의 해석'},
+ classic:{t:'고전별 핵심 내용 기록',s:'책별 핵심 구절',d:'고전을 읽으며 핵심 구절과 내 이해를 책별로 정리하세요. 원문은 명리학 고전자료실에서 볼 수 있습니다.',ti:'장 이름 또는 구절 (예: 논용신)',bo:'핵심 내용과 내 이해'}
+};
+const BOOKS=['자평진전','적천수','궁통보감','삼명통회','기타'];
+st.notes=Object.assign({study:[],hard:[],interp:[],classic:[]},st.notes||{});
+if(st.memo){st.notes.study.push({id:'m'+Date.now(),date:today(),title:'예전 메모',body:st.memo});st.memo='';save()}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+let nKind='study', nEdit=null, nBookF='전체';
+function addNote(kind,o){st.notes[kind].push({id:Date.now()+''+Math.floor(Math.random()*1e4),date:today(),title:o.title||'',body:o.body||'',book:o.book});save()}
+$('#nBook').innerHTML=BOOKS.map(b=>`<option>${b}</option>`).join('');
+function renderNotes(){
+  const k=NK[nKind];
+  $('#ntabs').innerHTML=Object.entries(NK).map(([id,v])=>`<button class="ntab" data-nk="${id}" aria-pressed="${id===nKind}">${v.t}<small>${v.s} · ${st.notes[id].length}개</small></button>`).join('');
+  $('#nDesc').textContent=k.d;
+  $('#nBook').hidden=nKind!=='classic';
+  $('#nTitle').placeholder=k.ti; $('#nBody').placeholder=k.bo;
+  $('#nSave').textContent=nEdit?'고친 내용 저장':'기록하기'; $('#nCancel').hidden=!nEdit;
+  $('#nFilter').innerHTML=nKind==='classic'?['전체',...BOOKS].map(b=>`<button class="chip" data-bf="${b}" aria-pressed="${b===nBookF}">${b}</button>`).join(''):'';
+  const q=$('#nSearch').value.trim();
+  const list=st.notes[nKind].filter(n=>(nKind!=='classic'||nBookF==='전체'||n.book===nBookF)&&(!q||(n.title+n.body+(n.book||'')).includes(q))).slice().reverse();
+  $('#nList').innerHTML=list.length?list.map(n=>`<div class="entry" data-id="${n.id}"><div class="meta"><span>${n.date}</span>${n.book?`<span class="tagb">${esc(n.book)}</span>`:''}${nKind==='hard'?`<span class="tagb">${n.ok?'✓ 이해함':'공부 중'}</span>`:''}</div>${n.title?`<b>${esc(n.title)}</b>`:''}<p>${esc(n.body)}</p><div class="act">${nKind==='hard'?`<button data-na="ok">${n.ok?'다시 공부':'이해했어요'}</button>`:''}<button data-na="edit">고치기</button><button data-na="del">지우기</button></div></div>`).join(''):`<p class="empty note" style="padding:14px 0">${q?'찾는 기록이 없습니다.':'아직 기록이 없습니다. 위에 적고 "기록하기"를 누르세요.'}</p>`;
+}
+function resetForm(){nEdit=null;$('#nTitle').value='';$('#nBody').value=''}
+$('#ntabs').onclick=e=>{const b=e.target.closest('[data-nk]');if(!b)return;nKind=b.dataset.nk;nBookF='전체';$('#nSearch').value='';resetForm();renderNotes()};
+$('#nFilter').onclick=e=>{const b=e.target.closest('[data-bf]');if(!b)return;nBookF=b.dataset.bf;if(nBookF!=='전체')$('#nBook').value=nBookF;renderNotes()};
+$('#nSearch').oninput=renderNotes;
+$('#nForm').onsubmit=e=>{e.preventDefault();
+  const title=$('#nTitle').value.trim(), body=$('#nBody').value.trim(); if(!title&&!body){$('#nTitle').focus();return}
+  const book=nKind==='classic'?$('#nBook').value:undefined;
+  if(nEdit){const n=st.notes[nKind].find(x=>x.id===nEdit);if(n)Object.assign(n,{title,body,book});save()}
+  else addNote(nKind,{title,body,book});
+  resetForm();renderNotes()};
+$('#nCancel').onclick=()=>{resetForm();renderNotes()};
+$('#nList').onclick=e=>{const b=e.target.closest('[data-na]');if(!b)return;
+  const id=b.closest('.entry').dataset.id, arr=st.notes[nKind], n=arr.find(x=>x.id===id); if(!n)return;
+  if(b.dataset.na==='del'){if(!confirm('이 기록을 지울까요?'))return;arr.splice(arr.indexOf(n),1)}
+  if(b.dataset.na==='ok')n.ok=!n.ok;
+  if(b.dataset.na==='edit'){nEdit=id;$('#nTitle').value=n.title;$('#nBody').value=n.body;if(n.book)$('#nBook').value=n.book;renderNotes();$('#nForm').scrollIntoView({behavior:'smooth'});return}
+  save();renderNotes()};
+$('#nExport').onclick=()=>{
+  let t=`나만의 명리학 (${today()} 내려받음)\n`;
+  for(const [id,v] of Object.entries(NK)){t+=`\n■ ${v.t} (${st.notes[id].length}개)\n`;
+    for(const n of st.notes[id])t+=`\n[${n.date}]${n.book?' '+n.book:''}${id==='hard'?(n.ok?' (이해함)':' (공부 중)'):''} ${n.title}\n${n.body}\n`}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));a.download=`나만의명리학_${today()}.txt`;document.body.appendChild(a);a.click();a.remove()};
 $('#goNext').onclick=()=>{const n=L.findIndex((_,i)=>!st.done[i]);location.hash='basic-'+(n<0?st.last:n)};
-$('#resetAll').onclick=()=>{if(confirm('마친 단원과 문제 기록, 메모를 모두 지울까요?')){localStorage.removeItem(KEY);location.reload()}};
+$('#resetAll').onclick=()=>{if(confirm('마친 단원과 문제 기록을 지울까요? (네 가지 기록장은 그대로 둡니다)')){st.done={};st.right=0;st.total=0;st.last=0;save();showNote()}};
 
 /* ---------- 학습도우미 ---------- */
 const TERMS=document.getElementById('terms').textContent.trim().split('\n').map(l=>{const [n,h,d,x]=l.split(' | ');return{n,h,d,x}}).filter(t=>t.d);
@@ -668,15 +747,21 @@ async function ask(q){
   if(apiKey()){
     busy=true;
     const box=add('bot','','Claude · AI 답변'); const span=document.createElement('span'); span.textContent='생각하는 중…'; box.appendChild(span);
-    try{await aiAnswer(q,box)}
+    try{await aiAnswer(q,box);saveBtn(box,q)}
     catch(err){
       history=history.filter(m=>m.content!==q);
       const s=err&&err.status;
       span.textContent=(s===401?'API 키가 맞지 않습니다. AI 설정에서 키를 확인해 주세요.':/credit/i.test(err&&err.message||'')?'API 크레딧이 부족합니다.':s===429?'잠시 요청이 많습니다. 조금 뒤 다시 물어 주세요.':err&&err.message==='refusal'?'이 질문에는 AI가 답하지 않았습니다.':'AI 연결에 실패했습니다.')+' 대신 학습방 자료에서 찾은 답입니다.';
-      add('bot',localAnswer(q),'자료 검색');
+      saveBtn(add('bot',localAnswer(q),'자료 검색'),q);
     }
     busy=false;
-  } else add('bot',localAnswer(q),'자료 검색');
+  } else saveBtn(add('bot',localAnswer(q),'자료 검색'),q);
+}
+function saveBtn(box,q){
+  const b=document.createElement('button');b.className='save';b.textContent='어려운 개념에 저장';
+  b.onclick=()=>{const c=box.cloneNode(true);c.querySelectorAll('small,.save,.go').forEach(x=>x.remove());
+    addNote('hard',{title:q,body:c.textContent.trim()});b.textContent='✓ 나만의 명리학에 저장했습니다';b.disabled=true};
+  box.appendChild(b);
 }
 function openHelp(prefill){$('#help').classList.add('on');document.body.style.overflow='hidden';setMode();if(!msgs.children.length)greet();if(typeof prefill==='string'){$('#askIn').value=prefill}setTimeout(()=>$('#askIn').focus(),250)}
 function closeHelp(){$('#help').classList.remove('on');document.body.style.overflow=''}

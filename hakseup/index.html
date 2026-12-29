@@ -93,6 +93,20 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 .hdet p{margin:4px 0;font-size:15px}
 .hdet .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .hdet .act button{border:1px solid var(--line);border-radius:99px;background:var(--bg);min-height:38px;padding:0 12px;font-size:14px;cursor:pointer}
+.hdet.sjd{display:block;position:static}
+.hdet .yeon{border-left:4px solid var(--to);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;margin:8px 0}
+.hdet .yeon b{display:block;font-size:13px;color:var(--to)}
+.hdet .rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.hdet .rel button{border:1px solid var(--line);border-radius:99px;background:var(--bg);min-height:36px;padding:0 10px;font-size:15px;cursor:pointer;font-family:"Noto Serif KR",serif}
+.hdet .reveal{min-height:44px;border:0;border-radius:10px;background:var(--c1);color:var(--bg);font-weight:700;padding:0 18px;cursor:pointer;margin-top:8px}
+.sj4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.sj4 button,.sj4 div{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 2px;text-align:center;cursor:pointer}
+.sj4 div{border-style:dashed;cursor:default}
+.sj4 b{display:block;font-family:"Noto Serif KR",serif;font-weight:900;font-size:36px;line-height:1.15}
+.sj4 span{display:block;font-size:12px;color:var(--soft);line-height:1.3}
+.hgrid.sjg{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.hgrid.sjg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hj.sj b{font-size:26px;letter-spacing:.04em}
 /* 나만의 명리학 */
 .ntabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 6px}
 @media (min-width:700px){.ntabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -197,9 +211,12 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 <section data-view="nangsong">
   <div class="chips" id="nsTabs"><button class="chip" data-ns="hanja" aria-pressed="true">명리 한자</button><button class="chip" data-ns="read" aria-pressed="false">고전 낭송</button></div>
   <div id="nsHanja">
-  <p class="intro">명리 공부에서 자주 만나는 한자 <b id="hjN"></b>자입니다. 글자를 누르면 뜻과 명리에서의 쓰임이 나옵니다. 소리 내어 훈과 음을 읽으며 외워 보세요.</p>
+  <div class="ntabs" id="hjModes" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ntab" data-hm="one" aria-pressed="true">한 글자<small id="hjN"></small></button><button class="ntab" data-hm="sj" aria-pressed="false">사자성어<small id="sjN"></small></button></div>
+  <p class="intro" id="hjIntro"></p>
+  <div class="card" style="padding:10px 14px"><b>연상으로 외우는 3단계</b><p style="margin:4px 0 0;font-size:15px">① 글자 모양에서 <b>그림</b>을 떠올린다 → ② 그 그림에 <b>뜻(훈)과 소리(음)</b>를 붙인다 → ③ 그 글자가 들어간 <b>사자성어 장면</b>으로 이어 기억한다. 외운 뒤에는 <b>가리고 떠올리기</b>를 켜고 스스로 맞혀 보세요.</p></div>
   <div class="chips" id="hjCats"></div>
-  <label class="note" style="display:flex;align-items:center;gap:8px;min-height:40px"><input type="checkbox" id="hjHide" style="width:22px;height:22px"> 외운 한자 숨기기 · <span id="hjDone"></span></label>
+  <label class="note" style="display:flex;align-items:center;gap:8px;min-height:40px"><input type="checkbox" id="hjCover" style="width:22px;height:22px"> 가리고 떠올리기 (뜻을 가린 채 맞혀 보기)</label>
+  <label class="note" style="display:flex;align-items:center;gap:8px;min-height:40px"><input type="checkbox" id="hjHide" style="width:22px;height:22px"> 외운 것 숨기기 · <span id="hjDone"></span></label>
   <div class="hdet card" id="hjDet" hidden></div>
   <div class="hgrid" id="hjGrid"></div>
   <div class="card" style="margin-top:18px"><b>헷갈리기 쉬운 글자</b>
@@ -760,27 +777,229 @@ const HJ_SRC={
 鑑|거울 감|거울, 본보기. 窮通寶鑑(궁통보감)
 三|석 삼|셋. 三命通會(삼명통회), 三合(삼합)`
 };
-const HJ=[];for(const [cat,txt] of Object.entries(HJ_SRC))for(const line of txt.split('\n')){const [c,h,u]=line.split('|');HJ.push({c,h,u,cat})}
-st.hanja=st.hanja||{};
-let hjCat='전체', hjSel=null;
-$('#hjN').textContent=HJ.length;
-$('#hjCats').innerHTML=['전체',...Object.keys(HJ_SRC)].map(c=>`<button class="chip" data-hc="${c}" aria-pressed="${c==='전체'}">${c}</button>`).join('');
+// 연상: 글자 모양에서 그림을 떠올리는 기억 고리 (학습용 연상이며, 모두 엄밀한 자원 풀이는 아님)
+const YEON=`陰|언덕(阝) 옆에 구름(云)이 끼어 해를 가린 그늘 → 그늘 음
+陽|언덕(阝) 위로 해(日)가 떠올라 햇살(勿)이 쏟아짐 → 볕 양
+五|하늘(一)과 땅(一) 사이에서 기운이 X자로 엇갈림 → 다섯 기운이 사귀는 '다섯 오'
+行|네거리 길 모양 → 길을 다니듯 쉬지 않고 도는 기운, 오'행'
+木|줄기 하나에 가지 양쪽, 아래로 뿌리 → 나무 목
+火|가운데 불꽃이 솟고 양옆으로 불똥이 튐 → 불 화
+土|땅(一) 위로 싹(十)이 돋은 흙 → 흙 토
+金|지붕(人) 아래 흙(土) 속에 박힌 광석 두 알 → 쇠 금
+水|가운데 큰 물줄기, 양옆으로 갈라지는 물결 → 물 수
+甲|씨앗이 단단한 껍질(田)을 쓰고 뿌리(丨)를 내림 → 껍질=갑옷, 첫 싹
+乙|새싹이 구불구불 땅을 뚫고 나옴, 새의 굽은 목 → 새 을, 덩굴 같은 음목
+丙|지붕 아래 방 안(内)이 환함 → 온 집을 밝히는 태양, 병화
+丁|못(丁) 모양, 못 머리에 작은 불꽃 하나 → 촛불 정화
+戊|큰 창(戈)을 든 산지기 → 큰 산 무토 (안에 一이 들면 개 술 戌)
+己|구불구불한 논두렁 → 논밭 기토, 몸 기 (위가 열리면 己, 닫히면 巳)
+庚|두 손으로 무거운 쇠공이를 듦 → 단단한 무쇠 경금
+辛|날카로운 바늘 끝 → 찌르듯 매운 맛, 보석과 칼날 신금
+壬|실패에 실을 감아 배가 불룩 → 물을 가득 품은 큰 강 임수
+癸|위로 갈라져 흩어지는 물방울(癶) → 이슬비 계수
+子|두 팔 벌린 아기 → 아들 자, 한밤중에 새 하루가 태어남
+丑|손을 꽉 움켜쥔 모양 → 추위에 웅크린 소
+寅|지붕(宀) 아래서 기지개 켜고 일어남 → 봄에 깨어나는 범
+卯|문 두 짝이 활짝 열림, 토끼 귀 두 개 → 봄의 문 묘
+辰|조개가 껍데기 밖으로 꿈틀 → 꿈틀거리는 용 진
+巳|머리를 쳐들고 똬리 튼 뱀 → 뱀 사
+午|해가 머리 꼭대기에 오는 한낮 12시(正午) → 한낮을 달리는 말
+未|나무(木)에 가지가 하나 더, 아직 덜 익은 열매 → 아닐 미, 양
+申|번개가 위아래로 쭉 뻗음 → 번개처럼 날쌘 원숭이
+酉|술 항아리 모양 → 가을 곡식으로 빚은 술, 새벽을 알리는 닭
+戌|창(戈) 안에 빗장(一) → 문을 지키는 개 술 (빗장 없으면 戊)
+亥|돼지의 머리·몸·네 다리를 그린 모양 → 돼지 해
+比|두 사람(匕)이 나란히 섬 → 견주다, 비견
+肩|문(戶) 아래 몸(月)의 어깨 → 어깨를 나란히 하는 동료
+劫|가는(去) 것을 힘(力)으로 붙잡아 빼앗음 → 겁재
+財|조개(貝, 옛날 돈)에 재주(才)를 더함 → 재물
+食|그릇에 밥을 담고 뚜껑을 덮음 → 밥 식, 먹고사는 재능 식신
+神|제단(示)에 번개(申)가 내림 → 신령한 작용, 십신
+傷|사람(亻)이 화살에 맞아 다침 → 상관은 정관을 다치게 함
+官|지붕(宀) 아래 관청 건물 → 벼슬 관
+偏|사람(亻)이 납작한 문짝(扁) 한쪽으로 기울어 섬 → 치우칠 편
+正|목표선(一)에 발(止)이 딱 멈춤 → 바를 정
+印|손으로 꾹 눌러 찍는 도장 → 문서·학문의 인성
+殺|몽둥이(殳)로 내리침 → 거칠게 누르는 칠살
+星|해(日)에서 생겨난(生) 반짝이 → 별, 재성·관성의 '성'
+十|가로와 세로가 꽉 만난 열 → 열 가지 십신
+生|흙(土) 위로 새싹이 쏙 → 낳을 생, 상생
+剋|이길 극(克)에 칼(刂)까지 → 칼로 눌러 이김, 상극
+合|뚜껑(亼)이 그릇(口)에 꼭 맞음 → 합할 합
+沖|물(氵)이 한가운데(中)를 들이받음 → 부딪치는 충
+刑|칼(刂)로 다스림 → 형벌 형
+破|돌(石)이 가죽(皮)을 찢음 → 깨뜨릴 파
+害|집(宀) 안에서 입(口)으로 해침 → 해할 해
+化|선 사람(亻)과 거꾸로 선 사람(匕) → 뒤집혀 다른 것이 됨, 합화
+會|뚜껑 덮인 그릇에 여럿이 모임 → 모일 회
+方|쟁기 모양, 밭을 네모로 나눔 → 방위·계절의 방합
+相|나무(木)를 눈(目)으로 마주 봄 → 서로 상
+身|배가 불룩한 사람 옆모습 → 몸 신, 나 자신
+強|활(弓)을 힘껏 당김 → 강할 강
+弱|휘어진 활 두 개, 깃털 두 장 → 약할 약
+旺|해(日)가 왕(王)처럼 빛남 → 왕성할 왕
+衰|해진 도롱이 옷 → 기운이 쇠함
+得|길(彳)에서 손(寸)으로 보물을 주움 → 얻을 득
+令|무릎 꿇은 사람에게 내리는 명령 → 그 달이 쥔 명령권, 월령
+用|울타리 친 나무통 → 쓸 용
+喜|북(壴)을 치며 입(口)으로 노래 → 기쁠 희
+忌|몸(己)과 마음(心)이 꺼림 → 꺼릴 기
+仇|사람(亻)이 아홉(九) 번 싸운 사이 → 원수 구
+抑|손(扌)으로 눌러 앉힘 → 누를 억
+扶|손(扌)으로 사내(夫)를 부축 → 도울 부
+調|말(言)을 두루(周) 고르게 → 고를 조
+候|과녁을 살피듯 날씨를 살핌 → 기후 후
+格|나무(木)로 짠 틀에 각각(各) 자리 → 격식 격
+局|몸(尸)을 구부려 판을 들여다봄 → 바둑판 국
+根|나무(木) 아래 머무는(艮) 것 → 뿌리 근
+透|빼어난(秀) 것이 뚫고 나감(辶) → 지장간의 투출
+藏|풀(艹) 덮개 아래 감춤 → 지장간의 장
+干|방패 막대 모양 → 하늘로 선 줄기, 천간
+支|손(又)에 갈라진 가지(十) → 땅으로 뻗은 가지, 지지
+四|입(口) 안이 넷으로 나뉨 → 넉 사, 네 기둥
+柱|나무(木)가 집의 주인(主)처럼 섬 → 기둥 주
+八|둘로 쩍 갈라짐 → 여덟 팔
+字|집(宀) 안에 아이(子)가 늘어나듯 → 글자 자
+命|입(口)으로 내린 명령(令) → 하늘이 내린 목숨
+理|옥(王=玉)의 결(里) → 결 따라 다듬는 이치
+運|군대(軍)가 행진(辶) → 움직여 흘러가는 운
+大|팔다리 활짝 벌린 사람 → 큰 대
+歲|걸음(步)마다 한 해가 지남 → 해 세, 세운
+年|볏단을 짊어진 사람 → 한 해 농사, 해 년
+月|초승달 → 달 월
+日|동그란 해 가운데 점 → 날 일
+時|해(日)가 절(寺)의 종을 울림 → 때 시
+節|대나무(竹) 마디 → 한 해의 마디, 절기
+氣|쌀(米)밥 지을 때 오르는 김 → 기운 기
+天|사람(大) 머리 위의 한 줄(一) → 하늘 천
+地|흙(土)이 넓게 깔림 → 땅 지
+乾|해가 떠올라 물기를 말림 → 하늘, 남자 건명
+坤|흙(土)이 길게 펼쳐짐(申) → 땅, 여자 곤명
+順|머리(頁)를 냇물(川) 흐름에 맡김 → 차례대로 순행
+逆|거꾸로 선 사람이 걸어감(辶) → 거스를 역
+長|머리카락 긴 노인 → 오래 감, 장생
+沐|물(氵)을 나무(木)에 끼얹듯 → 머리 감을 목
+浴|물(氵)이 흐르는 골짜기(谷) → 목욕할 욕
+冠|머리(元)에 손(寸)으로 덮개(冖)를 씌움 → 갓 관
+帶|허리띠에 수건(巾)이 늘어짐 → 띠 대
+祿|제단(示)에서 받는 복 → 녹 록, 건록
+帝|꽃받침이 모든 꽃잎을 받침 → 임금 제, 제왕
+病|침상(疒)에 누움 → 병 병
+死|뼈(歹)만 남은 사람(匕) → 죽을 사
+墓|풀(艹) 덮인 흙(土) 무덤 → 기운을 넣어 두는 창고
+絶|실(糸)을 칼(刀)로 싹둑 → 끊을 절
+胎|몸(月) 안에 생긴(台) 아기 → 아이 밸 태
+養|양(羊)에게 먹이(食)를 줌 → 기를 양
+空|구멍(穴)을 장인(工)이 팜 → 빌 공, 공망
+亡|사람이 담 뒤로 숨어 사라짐 → 망할 망
+驛|말(馬)을 갈아타는 곳 → 역 역, 역마
+馬|갈기를 휘날리며 달리는 말 → 말 마
+桃|나무(木)에 꽃이 피는 조짐(兆) → 복숭아 도, 도화
+華|풀(艹)에 꽃이 활짝 → 빛날 화, 화개
+蓋|풀(艹)로 그릇(皿)을 덮음 → 덮을 개
+貴|바구니에 담은 조개(貝, 돈) → 귀할 귀, 귀인
+刃|칼(刀) 날에 점 하나 → 번쩍이는 칼날, 양인
+魁|귀신(鬼)이 국자(斗)를 쥠 → 북두의 우두머리 괴강
+罡|그물(罒) 아래 바른(正) 별자리 → 북두칠성 자루 강
+滴|물(氵)이 똑, 똑 떨어짐 → 물방울 적
+髓|뼈(骨) 속을 따라(隨) 흐름 → 뼛골, 가장 깊은 정수
+平|물 위에 평평하게 뜬 풀 → 평평할 평
+眞|숟가락으로 떠 보아도 속이 꽉 참 → 참 진
+詮|말(言)로 온전히(全) 풀어냄 → 설명할 전
+窮|구멍(穴) 끝까지 몸을 굽혀 들어감 → 다할 궁
+通|길(辶)이 뻥 뚫림 → 통할 통
+寶|집(宀) 안에 옥(玉)과 돈(貝)이 가득 → 보배 보
+鑑|쇠(金)를 닦아 비춰 봄(監) → 거울 감
+三|막대 셋 → 석 삼`;
+const YM={};for(const l of YEON.split('\n')){const i=l.indexOf('|');YM[l.slice(0,i)]=l.slice(i+1)}
+// 사자성어: 한자|읽기|글자별 훈음|짧은 뜻|풀이|연상 장면
+const SJ_SRC={
+'좋은 짜임':`木火通明|목화통명|나무 목·불 화·통할 통·밝을 명|나무가 불을 만나 환히 밝다|목 일간이 화를 만나 재능과 총명함이 밖으로 드러나는 사주입니다.|장작에 불이 붙어 캄캄한 방이 환해지는 장면
+金白水清|금백수청|쇠 금·흰 백·물 수·맑을 청|쇠는 희고 물은 맑다|금 일간이 수를 만나 맑고 깨끗하게 빛나는 사주입니다. 총명하고 깔끔합니다.|맑은 시냇물에 씻겨 하얗게 빛나는 조약돌
+寒木向陽|한목향양|찰 한·나무 목·향할 향·볕 양|추운 나무가 햇볕을 향하다|겨울에 태어난 목 일간에게는 화(햇볕)가 꼭 필요하다는 뜻입니다.|눈 덮인 소나무가 해 쪽으로 가지를 뻗는 모습
+食神生財|식신생재|밥 식·귀신 신·날 생·재물 재|식신이 재물을 낳다|꾸준한 재능(식신)이 재물(재성)로 이어지는 짜임입니다.|빵 굽는 솜씨로 빵집을 열어 손님이 줄을 섬
+傷官生財|상관생재|다칠 상·벼슬 관·날 생·재물 재|상관이 재물을 낳다|말솜씨와 아이디어(상관)가 돈(재성)이 되는 짜임입니다.|입담 좋은 사람이 방송 판매로 물건을 다 팖
+傷官佩印|상관패인|다칠 상·벼슬 관·찰 패·도장 인|상관이 도장을 허리에 차다|거친 상관을 인성(학문·자격)이 다스려 재능이 바르게 쓰입니다.|재주꾼이 허리에 관인(도장)을 차고 점잖아짐
+食神制殺|식신제살|밥 식·귀신 신·절제할 제·죽일 살|식신이 칠살을 누르다|사나운 칠살(편관)을 식신이 제어해 큰일을 해내는 짜임입니다.|사나운 호랑이를 맛있는 먹이로 길들임
+殺印相生|살인상생|죽일 살·도장 인·서로 상·날 생|칠살과 인성이 서로 살리다|칠살이 인성을 낳고 인성이 나를 낳아, 압박이 실력이 됩니다.|엄한 스승의 꾸중이 공부가 되어 자격증(도장)을 땀
+官印相生|관인상생|벼슬 관·도장 인·서로 상·날 생|관성과 인성이 서로 살리다|정관이 인성을 낳고 인성이 나를 도와, 명예와 학문이 함께 섭니다.|회사가 보내 준 연수로 자격증을 받음
+財旺生官|재왕생관|재물 재·왕성할 왕·날 생·벼슬 관|왕성한 재물이 벼슬을 낳다|재성이 넉넉해 관성(명예·지위)을 받쳐 주는 짜임입니다.|모은 돈으로 장학재단을 세워 명예를 얻음
+身旺財旺|신왕재왕|몸 신·왕성할 왕·재물 재·왕성할 왕|나도 강하고 재물도 많다|일간이 튼튼해 많은 재물을 감당할 수 있는 사주입니다.|힘센 일꾼이 무거운 쌀가마를 거뜬히 짊어짐
+羊刃合殺|양인합살|양 양·칼날 인·합할 합·죽일 살|양인과 칠살이 합하다|날카로운 양인과 사나운 칠살이 서로 묶여 힘을 쓸모 있게 씁니다.|칼 든 장수와 사나운 적장이 손잡고 나라를 지킴`,
+'문제 짜임':`傷官見官|상관견관|다칠 상·벼슬 관·볼 견·벼슬 관|상관이 정관을 보다|틀을 깨는 상관과 규칙인 정관이 부딪혀 갈등이 생기기 쉽습니다.|직언하는 신입사원이 부장과 회의실에서 부딪힘
+官殺混雜|관살혼잡|벼슬 관·죽일 살·섞을 혼·섞일 잡|정관과 칠살이 뒤섞이다|나를 누르는 기운이 여러 갈래로 와 부담이 큽니다.|상사 둘이 서로 다른 지시를 내려 갈팡질팡함
+財多身弱|재다신약|재물 재·많을 다·몸 신·약할 약|재물은 많고 몸은 약하다|재성이 많은데 일간이 약해 감당하기 버겁습니다.|보물산 앞에서 지게질할 힘이 없어 주저앉음
+群劫爭財|군겁쟁재|무리 군·위협할 겁·다툴 쟁·재물 재|겁재 무리가 재물을 다투다|비겁이 많아 적은 재물을 두고 경쟁하는 짜임입니다.|형제들이 유산 하나를 두고 다툼
+貪財壞印|탐재괴인|탐낼 탐·재물 재·무너질 괴·도장 인|재물을 탐하다 인성을 망치다|재성이 인성을 극해 공부·명예·어머니 자리가 다칩니다.|돈 벌려고 공부를 그만두고 졸업장을 못 받음
+梟神奪食|효신탈식|올빼미 효·귀신 신·빼앗을 탈·밥 식|올빼미가 밥그릇을 빼앗다|편인(효신)이 식신을 극해 복과 재능이 막히는 짜임입니다.|올빼미가 내려와 밥그릇을 낚아채 감
+貪合忘官|탐합망관|탐낼 탐·합할 합·잊을 망·벼슬 관|합을 탐하다 관을 잊다|관성이 다른 글자와 합해 묶여 제 역할을 잊는 짜임입니다.|경비원이 친구와 수다에 빠져 문 지키기를 잊음
+母慈滅子|모자멸자|어미 모·사랑 자·멸할 멸·아들 자|어머니 사랑이 자식을 망치다|인성이 지나치게 많아 오히려 일간이 숨 막히는 짜임입니다.|과잉보호로 아이가 스스로 아무것도 못 함
+水火相戰|수화상전|물 수·불 화·서로 상·싸움 전|물과 불이 서로 싸우다|수와 화가 팽팽히 맞서 충돌합니다. 사이를 잇는 목(통관)이 필요합니다.|냄비 물과 가스불이 싸울 때 냄비(목)가 사이를 이어 줌
+金木相戰|금목상전|쇠 금·나무 목·서로 상·싸움 전|쇠와 나무가 서로 싸우다|금과 목이 맞서 다툽니다. 사이를 잇는 수(통관)가 필요합니다.|도끼와 나무가 싸울 때 물이 둘을 달래 줌`,
+'오행 넘침':`木多火熄|목다화식|나무 목·많을 다·불 화·꺼질 식|나무가 많아 불이 꺼지다|도와주는 기운도 지나치면 오히려 해가 됩니다.|아궁이에 장작을 한꺼번에 밀어 넣어 불이 꺼짐
+水多木浮|수다목부|물 수·많을 다·나무 목·뜰 부|물이 많아 나무가 뜨다|인성(수)이 너무 많아 목 일간이 뿌리내리지 못합니다.|홍수에 뽑힌 통나무가 둥둥 떠내려감
+土多金埋|토다금매|흙 토·많을 다·쇠 금·묻을 매|흙이 많아 쇠가 묻히다|인성(토)이 넘쳐 금 일간이 빛을 못 봅니다.|흙더미 속에 묻혀 보이지 않는 금덩이
+火多土焦|화다토초|불 화·많을 다·흙 토·탈 초|불이 많아 흙이 타다|인성(화)이 넘쳐 토 일간이 메마릅니다.|가뭄 땡볕에 쩍쩍 갈라진 논바닥
+金多水濁|금다수탁|쇠 금·많을 다·물 수·흐릴 탁|쇠가 많아 물이 흐리다|인성(금)이 넘쳐 수 일간이 탁해집니다.|쇳가루가 섞여 뿌옇게 흐려진 물
+水多土流|수다토류|물 수·많을 다·흙 토·흐를 류|물이 많아 흙이 쓸려 가다|재성(수)이 넘쳐 토 일간이 버티지 못합니다.|장마에 둑이 무너져 흙이 쓸려 감
+土重木折|토중목절|흙 토·무거울 중·나무 목·꺾을 절|흙이 무거워 나무가 꺾이다|재성(토)이 너무 무거워 목 일간이 부러집니다.|흙더미에 깔려 꺾인 묘목
+木堅金缺|목견금결|나무 목·굳을 견·쇠 금·이지러질 결|나무가 단단해 쇠가 이 빠지다|재성(목)이 너무 단단해 금 일간이 오히려 상합니다.|옹이 박힌 통나무를 찍다 도끼날이 이 빠짐
+金多火熄|금다화식|쇠 금·많을 다·불 화·꺼질 식|쇠가 많아 불이 꺼지다|재성(금)이 너무 많아 화 일간이 꺼집니다.|쇳덩이를 잔뜩 올려 화롯불이 꺼짐
+火炎水灼|화염수작|불 화·불꽃 염·물 수·사를 작|불이 거세 물이 졸아들다|재성(화)이 너무 뜨거워 수 일간이 마릅니다.|센 불에 냄비 물이 바짝 졸아듦`,
+'용신 찾기':`抑扶用神|억부용신|누를 억·도울 부·쓸 용·귀신 신|누르고 도와 균형 잡는 용신|강하면 누르고 약하면 돕는 가장 기본의 용신법입니다.|시소가 기울면 무거운 쪽을 누르고 가벼운 쪽을 받침
+調候用神|조후용신|고를 조·기후 후·쓸 용·귀신 신|온도를 맞추는 용신|추우면 화, 더우면 수로 사주의 온도를 맞춥니다. 궁통보감의 중심 생각입니다.|한겨울 방에 난로, 한여름 방에 선풍기
+通關用神|통관용신|통할 통·빗장 관·쓸 용·귀신 신|막힌 관문을 트는 용신|싸우는 두 기운 사이를 이어 주는 기운을 씁니다.|다투는 두 마을 사이에 다리를 놓음
+病藥用神|병약용신|병 병·약 약·쓸 용·귀신 신|병을 고치는 약이 되는 용신|사주의 문제(병)를 찾아 그것을 고치는 기운(약)을 씁니다.|열이 나면 해열제, 체하면 소화제
+棄命從財|기명종재|버릴 기·목숨 명·좇을 종·재물 재|나를 버리고 재물을 따르다|일간이 아주 약하고 재성이 압도적이면 재성을 따르는 종격이 됩니다.|작은 배가 거센 물살에 맞서지 않고 흐름을 탐
+棄命從殺|기명종살|버릴 기·목숨 명·좇을 종·죽일 살|나를 버리고 칠살을 따르다|일간이 아주 약하고 관살이 압도적이면 관살을 따르는 종격이 됩니다.|힘없는 장수가 큰 군대에 들어가 대장을 따름`
+};
+const SJ=[];for(const [cat,txt] of Object.entries(SJ_SRC))for(const line of txt.split('\n')){const [c,r,h,m,u,y]=line.split('|');SJ.push({c,r,h:h.split('·'),m,u,y,cat})}
+const HJ=[];for(const [cat,txt] of Object.entries(HJ_SRC))for(const line of txt.split('\n')){const [c,h,u]=line.split('|');HJ.push({c,h,u,cat,y:YM[c]||''})}
+st.hanja=st.hanja||{}; st.sj=st.sj||{};
+let hjMode='one', hjCat='전체', hjSel=null, hjOpen=false;
+$('#hjN').textContent=`${HJ.length}자`; $('#sjN').textContent=`${SJ.length}개`;
+function hjCats(){const cats=hjMode==='one'?Object.keys(HJ_SRC):Object.keys(SJ_SRC);
+  $('#hjCats').innerHTML=['전체',...cats].map(c=>`<button class="chip" data-hc="${c}" aria-pressed="${c===hjCat}">${c}</button>`).join('');
+  $('#hjIntro').textContent=hjMode==='one'?`명리에서 자주 만나는 한자 ${HJ.length}자입니다. 글자를 누르면 훈과 음, 명리에서의 쓰임, 모양으로 떠올리는 연상, 그 글자가 들어간 사자성어가 나옵니다.`:`명리 사자성어 ${SJ.length}개입니다. 네 글자를 한 장면으로 떠올리면 오래 기억됩니다. 낱글자를 누르면 그 한자의 연상으로 이어집니다.`}
 function renderHJ(){
-  const hide=$('#hjHide').checked;
-  $('#hjDone').textContent=`외운 한자 ${HJ.filter(x=>st.hanja[x.c]).length} / ${HJ.length}`;
-  $('#hjGrid').innerHTML=HJ.filter(x=>(hjCat==='전체'||x.cat===hjCat)&&!(hide&&st.hanja[x.c])).map(x=>`<button class="hj${st.hanja[x.c]?' ok':''}" data-hj="${x.c}" aria-pressed="${x.c===hjSel}"><b>${x.c}</b><span>${x.h}</span></button>`).join('')||'<p class="note">이 갈래의 한자를 모두 외웠습니다.</p>';
-  const x=HJ.find(y=>y.c===hjSel);
-  $('#hjDet').hidden=!x;
-  if(x)$('#hjDet').innerHTML=`<div class="big">${x.c}</div><div><div class="hm">${x.h}</div><p class="note">${x.cat}</p><p>${x.u}</p><div class="act"><button data-ha="say">소리 듣기</button><button data-ha="ok">${st.hanja[x.c]?'✓ 외웠어요':'외웠어요'}</button><button data-ha="close">닫기</button></div></div>`;
+  const hide=$('#hjHide').checked, cover=$('#hjCover').checked, one=hjMode==='one';
+  const memo=one?st.hanja:st.sj, all=one?HJ:SJ;
+  $('#hjDone').textContent=`외운 ${one?'한자':'사자성어'} ${all.filter(x=>memo[x.c]).length} / ${all.length}`;
+  $('#hjGrid').className='hgrid'+(one?'':' sjg');
+  $('#hjGrid').innerHTML=all.filter(x=>(hjCat==='전체'||x.cat===hjCat)&&!(hide&&memo[x.c])).map(x=>`<button class="hj${one?'':' sj'}${memo[x.c]?' ok':''}" data-${one?'hj':'sj'}="${x.c}" aria-pressed="${x.c===hjSel}"><b>${x.c}</b><span>${cover?'?':one?x.h:x.r}</span></button>`).join('')||'<p class="note">이 갈래를 모두 외웠습니다.</p>';
+  const d=$('#hjDet'), show=!cover||hjOpen;
+  const x=one?HJ.find(y=>y.c===hjSel):SJ.find(y=>y.c===hjSel);
+  d.hidden=!x; d.classList.toggle('sjd',!one);
+  if(!x)return;
+  const acts=`<div class="act">${show?'<button data-ha="say">소리 듣기</button>':''}<button data-ha="ok">${memo[x.c]?'✓ 외웠어요':'외웠어요'}</button><button data-ha="close">닫기</button></div>`;
+  if(one){
+    const rel=SJ.filter(s=>s.c.includes(x.c));
+    d.innerHTML=`<div class="big">${x.c}</div><div style="flex:1">${show?`<div class="hm">${x.h}</div><p class="note">${x.cat}</p>
+    ${x.y?`<div class="yeon"><b>모양으로 떠올리기</b>${x.y}</div>`:''}<p>${x.u}</p>
+    ${rel.length?`<p class="note" style="margin-top:8px">이 글자가 들어간 사자성어</p><div class="rel">${rel.map(s=>`<button data-go-sj="${s.c}">${s.c} ${s.r}</button>`).join('')}</div>`:''}`
+    :`<p>이 글자의 훈과 음, 명리에서의 쓰임을 먼저 소리 내어 말해 보세요.</p><button class="reveal" data-ha="open">정답 보기</button>`}${acts}</div>`;
+  } else {
+    d.innerHTML=`<div class="sj4">${[...x.c].map((ch,i)=>{const inHJ=HJ.some(y=>y.c===ch);return `<${inHJ?'button':'div'} ${inHJ?`data-go-hj="${ch}"`:''}><b>${ch}</b><span>${show?x.h[i]:'?'}</span></${inHJ?'button':'div'}>`}).join('')}</div>
+    ${show?`<div class="hm">${x.r} · ${x.m}</div><p class="note">${x.cat}</p><div class="yeon"><b>장면으로 떠올리기</b>${x.y}</div><p>${x.u}</p><p class="note">실선 테두리 글자를 누르면 그 한자의 연상으로 갑니다.</p>`
+    :`<p>읽는 법과 뜻, 떠오르는 장면을 먼저 말해 보세요.</p><button class="reveal" data-ha="open">정답 보기</button>`}${acts}`;
+  }
 }
+function selHJ(mode,c){if(hjMode!==mode){hjMode=mode;hjCat='전체';$('#hjModes').querySelectorAll('.ntab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.hm===mode));hjCats()}hjSel=c;hjOpen=false;renderHJ();$('#hjDet').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('#hjModes').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b||b.dataset.hm===hjMode)return;hjMode=b.dataset.hm;hjCat='전체';hjSel=null;$('#hjModes').querySelectorAll('.ntab').forEach(t=>t.setAttribute('aria-pressed',t===b));hjCats();renderHJ()};
 $('#hjCats').onclick=e=>{const b=e.target.closest('[data-hc]');if(!b)return;hjCat=b.dataset.hc;$('#hjCats').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderHJ()};
-$('#hjHide').onchange=renderHJ;
-$('#hjGrid').onclick=e=>{const b=e.target.closest('[data-hj]');if(!b)return;hjSel=b.dataset.hj;renderHJ()};
-$('#hjDet').onclick=e=>{const b=e.target.closest('[data-ha]');if(!b)return;const x=HJ.find(y=>y.c===hjSel);
-  if(b.dataset.ha==='say')say(x.h);
-  if(b.dataset.ha==='ok'){st.hanja[x.c]?delete st.hanja[x.c]:st.hanja[x.c]=1;save()}
+$('#hjHide').onchange=renderHJ; $('#hjCover').onchange=()=>{hjOpen=false;renderHJ()};
+$('#hjGrid').onclick=e=>{const b=e.target.closest('[data-hj],[data-sj]');if(!b)return;hjSel=b.dataset.hj||b.dataset.sj;hjOpen=false;renderHJ();$('#hjDet').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#hjDet').onclick=e=>{
+  const g=e.target.closest('[data-go-sj],[data-go-hj]');
+  if(g){g.dataset.goSj?selHJ('sj',g.dataset.goSj):selHJ('one',g.dataset.goHj);return}
+  const b=e.target.closest('[data-ha]');if(!b)return;
+  const one=hjMode==='one', memo=one?st.hanja:st.sj, x=(one?HJ:SJ).find(y=>y.c===hjSel);
+  if(b.dataset.ha==='say')say(one?x.h:`${x.r}. ${x.m}`);
+  if(b.dataset.ha==='open')hjOpen=true;
+  if(b.dataset.ha==='ok'){memo[x.c]?delete memo[x.c]:memo[x.c]=1;save()}
   if(b.dataset.ha==='close')hjSel=null;
   renderHJ()};
+hjCats();
 function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 $('#nsTabs').onclick=e=>{const b=e.target.closest('[data-ns]');if(!b)return;$('#nsTabs').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#nsHanja').hidden=b.dataset.ns!=='hanja';$('#nsRead').hidden=b.dataset.ns!=='read'};
 renderHJ();
@@ -796,6 +1015,7 @@ const GEN={
  '십신':()=>{const a=Math.floor(Math.random()*10),b=Math.floor(Math.random()*10),r=sipsin(a,b);return mk(`일간이 ${S[a]}(${sYang(a)?'양':'음'}${EN[sEl(a)]})일 때 ${S[b]}(${sYang(b)?"양":"음"}${jo(EN[sEl(b)],")은",")는")}?`,r,['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'],`관계와 음양으로 따지면 ${r}입니다.`)},
  '합충':()=>{if(Math.random()<.5){const i=Math.floor(Math.random()*10),p=(i+5)%10;return mk(`천간 ${jo(S[i],"과","와")} 합하는 글자는?`,S[p],S.split(''),`${S[Math.min(i,p)]}${S[Math.max(i,p)]}합입니다.`)}const i=Math.floor(Math.random()*12),p=(i+6)%12;return mk(`지지 ${jo(B[i],"과","와")} 충하는 글자는?`,B[p],B.split(''),`${B[Math.min(i,p)]}${B[Math.max(i,p)]}충, 정반대 자리입니다.`)},
  '한자':()=>{const x=pick(HJ),pool=HJ.filter(y=>y.cat===x.cat).map(y=>y.h);return mk(`${x.c} 의 훈과 음은?`,x.h,pool.length>=4?pool:HJ.map(y=>y.h),x.u)},
+ '사자성어':()=>{const x=pick(SJ);return Math.random()<.5?mk(`${x.c} 의 뜻은?`,x.m,SJ.map(y=>y.m),x.y):mk(`${x.c} 는 어떻게 읽나요?`,x.r,SJ.map(y=>y.r),x.m)},
  '지장간':()=>{const i=Math.floor(Math.random()*12);return mk(`지지 ${B[i]}의 정기(본기)는?`,MAIN[i],S.split(''),`${B[i]}의 정기는 ${MAIN[i]}입니다.`)}
 };
 let kinds=new Set(Object.keys(GEN));

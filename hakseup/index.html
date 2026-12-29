@@ -128,6 +128,7 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 .entry .meta .tagb{border:1px solid var(--line);border-radius:99px;padding:0 8px;background:var(--panel)}
 .entry b{display:block;font-size:17px;margin-top:2px}
 .entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry p b{display:inline;font-size:inherit;margin:0}
 .entry .act{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .entry .act button{border:1px solid var(--line);border-radius:99px;background:var(--panel);min-height:36px;padding:0 12px;font-size:14px;cursor:pointer}
 .m.bot .save{display:inline-block;margin:8px 6px 0 0;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:4px 12px;font-size:14px;cursor:pointer}
@@ -213,6 +214,8 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 
 <!-- 4. 명리학 고전자료실 -->
 <section data-view="gojeon">
+  <div class="chips" id="gjTabs"><button class="chip" data-gj="books" aria-pressed="true">고전 자료</button><button class="chip" data-gj="self" aria-pressed="false">나의 성격과 이해</button></div>
+  <div id="gjBooks">
   <p class="intro">기초를 마치면 고전으로 넘어갑니다. 원문과 우리말 번역이 함께 있습니다.</p>
   <div class="card"><b>자평진전(子平眞詮)</b><p>청나라 심효첨. 월지를 기준으로 격국과 용신을 잡는 법의 교과서입니다. 기초이론 12단원(격국)을 마친 뒤 읽으면 좋습니다.</p></div>
   <div class="card"><b>적천수(滴天髓)</b><p>짧은 시구에 명리의 원리를 담은 책입니다. 오행의 기운이 흐르고 막히는 이치, 강약과 순역을 다룹니다.</p></div>
@@ -220,6 +223,12 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
   <div class="card"><b>삼명통회(三命通會) 일주론</b><p>명나라 만민영. 육십 일주 하나하나의 성격과 태어난 시간별 풀이입니다.</p></div>
   <a class="link" href="https://a01024982376-cyber.github.io/saju/gojeon/">명리 고전 원문 읽으러 가기 →</a>
   <a class="link" href="https://a01024982376-cyber.github.io/saju/terms/">명리 용어사전 →</a>
+  </div>
+  <div id="gjSelf" hidden>
+  <p class="intro">명리학(타고난 기운의 지도)과 심리학(지금의 성격을 재는 도구)을 나란히 놓고, 서로 같은 말을 하는 곳과 다른 말을 하는 곳을 살피며 나를 더 깊이 알아 가는 공간입니다. 결과는 이 기기에만 저장됩니다.</p>
+  <div class="ntabs" id="spTabs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <div id="spBody"></div>
+  </div>
 </section>
 
 <!-- 5. 낭송&한자 -->
@@ -415,6 +424,163 @@ select{min-height:48px;border:1px solid var(--line);border-radius:10px;backgroun
 삼원 | 三元 | 사주를 이루는 하늘·땅·사람의 세 요소입니다. 천간을 천원(天元), 지지를 지원(地元), 지장간을 인원(人元)이라고 합니다. | 갑인(甲寅) 기둥에서 갑은 천원, 인은 지원, 인 속의 무·병·갑은 인원
 십이신살 | 十二神殺 | 연지나 일지의 삼합을 기준으로 열두 지지에 차례로 붙이는 신살입니다. 겁살, 재살, 천살, 지살, 연살(도화), 월살, 망신살, 장성살, 반안살, 역마살, 육해살, 화개살입니다. | 인·오·술 기준: 해 겁살, 자 재살, 축 천살, 인 지살, 묘 연살, 진 월살, 사 망신살, 오 장성살, 미 반안살, 신(申) 역마살, 유 육해살, 술 화개살
 </script>
+<script>
+/* 만세력 엔진: 생년월일시 → 사주 원국·오행 세력·십신·대운
+   절기와 음력은 표가 아니라 태양·달의 위치를 직접 계산한다 (VSOP87 / Meeus 식). */
+const Saju = (() => {
+const R = Math.PI/180, mod = (a,n) => ((a%n)+n)%n;
+const STEMS='甲乙丙丁戊己庚辛壬癸', BRANCHES='子丑寅卯辰巳午未申酉戌亥';
+const STEM_KO='갑을병정무기경신임계', BRANCH_KO='자축인묘진사오미신유술해';
+const ELEMENTS='木火土金水';
+const stemEl = s => s>>1;                       // 0목 1화 2토 3금 4수
+const branchEl = [4,2,0,0,2,1,1,2,3,3,2,4];
+// 지장간 [천간, 날수]: 여기 → 중기 → 정기
+const HIDDEN=[[[8,10],[9,20]],[[9,9],[7,3],[5,18]],[[4,7],[2,7],[0,16]],[[0,10],[1,20]],
+ [[1,9],[9,3],[4,18]],[[4,7],[6,7],[2,16]],[[2,10],[5,9],[3,11]],[[3,9],[1,3],[5,18]],
+ [[4,7],[8,7],[6,16]],[[6,10],[7,20]],[[7,9],[3,3],[4,18]],[[4,7],[0,7],[8,16]]];
+const GODS=['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'];
+const TERMS=['입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동','대설','소한'];
+
+/* ---------- 천문 계산 ---------- */
+const L0=[[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,.067],[317,5.849,11790.629],[284,1.899,796.298],[271,.315,10977.079],[243,.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,.645,.98],[103,.636,4694.003],[102,.976,15720.839]];
+const L1=[[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42]];
+const L2=[[52919,0,0],[8720,1.0721,6283.0758],[309,.867,12566.152]];
+const ser=(t,x)=>t.reduce((s,[a,b,c])=>s+a*Math.cos(b+c*x),0);
+const DT=[[1900,-3],[1910,10],[1920,21],[1930,24],[1940,24],[1950,29],[1960,33],[1970,40],[1980,51],[1990,57],[2000,64],[2010,66],[2020,69],[2060,80]];
+function deltaT(jd){ const y=2000+(jd-2451545)/365.25; let i=0; while(i<DT.length-2&&DT[i+1][0]<y)i++;
+  const [a,p]=DT[i],[b,q]=DT[i+1]; return (p+(q-p)*(y-a)/(b-a))/86400; }
+function sunLon(jdUT){ const x=(jdUT+deltaT(jdUT)-2451545)/365250, T=x*10;
+  const L=(ser(L0,x)+ser(L1,x)*x+ser(L2,x)*x*x)/1e8/R+180;
+  const om=(125.04452-1934.136261*T)*R, l=(280.4665+36000.7698*T)*R, lm=(218.3165+481267.8813*T)*R;
+  const nut=-17.2*Math.sin(om)-1.32*Math.sin(2*l)-.23*Math.sin(2*lm)+.21*Math.sin(2*om);
+  const M=(357.529+35999.05*T)*R, r=1.00014-.01671*Math.cos(M)-.00014*Math.cos(2*M);
+  return mod(L+(nut-.09-20.4898/r)/3600,360); }
+function sunAt(deg,guess){ let j=guess; for(let i=0;i<6;i++) j+=(mod(deg-sunLon(j)+180,360)-180)*365.2422/360; return j; }
+function newMoon(k){ const T=k/1236.85,E=1-.002516*T-.0000074*T*T;
+  const M=(2.5534+29.1053567*k-.0000014*T*T)*R, P=(201.5643+385.81693528*k+.0107582*T*T)*R,
+        F=(160.7108+390.67050284*k-.0016118*T*T)*R, O=(124.7746-1.56375588*k+.0020672*T*T)*R, s=Math.sin;
+  let j=2451550.09766+29.530588861*k+.00015437*T*T
+   -.4072*s(P)+.17241*E*s(M)+.01608*s(2*P)+.01039*s(2*F)+.00739*E*s(P-M)-.00514*E*s(P+M)+.00208*E*E*s(2*M)
+   -.00111*s(P-2*F)-.00057*s(P+2*F)+.00056*E*s(2*P+M)-.00042*s(3*P)+.00042*E*s(M+2*F)+.00038*E*s(M-2*F)
+   -.00024*E*s(2*P-M)-.00017*s(O)-.00007*s(P+2*M)+.00004*s(2*P-2*F)+.00004*s(3*M)+.00003*s(P+M-2*F)+.00003*s(2*P+2*F)
+   -.00003*s(P+M+2*F)+.00003*s(P-M+2*F);
+  for(const [a,b,c] of [[299.77,.107408,325],[251.88,.016321,165],[251.83,26.651886,164],[349.42,36.412478,126],[84.66,18.206239,110],[141.74,53.303771,62],[207.14,2.453732,60],[154.84,7.30686,56],[34.52,27.261239,47],[207.19,.121824,42],[291.34,1.844379,40],[161.72,24.198154,37],[239.56,25.513099,35],[331.55,3.592518,23]]) j+=c*1e-6*s((a+b*k)*R);
+  return j-deltaT(j); }
+
+/* ---------- 날짜 ---------- */
+const jdn=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5)+2440588;
+const fromJdn=n=>{const t=new Date((n-2440588)*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};};
+const jd2ms=j=>(j-2440587.5)*864e5, ms2jd=m=>m/864e5+2440587.5;
+// 한국 표준시의 역사(1954~61년 UTC+8:30, 서머타임)는 브라우저 시간대 자료를 쓴다
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+function offset(ms){ const p={}; for(const x of fmt.formatToParts(ms)) p[x.type]=+x.value;
+  return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000)/6e4); } // 분
+function toUTC(y,m,d,h,mi){ const L=Date.UTC(y,m-1,d,h,mi); let u=L-540*6e4; for(let i=0;i<3;i++) u=L-offset(u)*6e4; return u; }
+
+/* ---------- 음력 ---------- */
+const civil=jd=>{ const o=(jd>=2434822.5&&jd<2437521.5)?8.5:9; return Math.floor(jd+o/24+.5); };
+const cache={};
+function sui(Y){ // 음력 (Y-1)년 11월 ~ Y년 10월
+  if(cache[Y]) return cache[Y];
+  const solst=y=>civil(sunAt(270,ms2jd(Date.UTC(y,11,22))));
+  const m11=y=>{ const s=solst(y); let k=Math.round((y+.97-2000)*12.3685)+2; while(civil(newMoon(k))>s)k--; return k; };
+  const a=m11(Y-1), b=m11(Y), n=b-a, st=[]; for(let i=0;i<=n;i++) st.push(civil(newMoon(a+i)));
+  const base=ms2jd(Date.UTC(Y-1,11,22)), z=[]; for(let i=0;i<=13;i++) z.push(civil(sunAt(mod(270+30*i,360),base+i*30.44)));
+  const out=[]; let no=11, leapUsed=n<13;
+  for(let i=0;i<n;i++){ let leap=false;
+    if(!leapUsed && i>0 && !z.some(t=>t>=st[i]&&t<st[i+1])){ leap=true; leapUsed=true; }
+    if(i>0&&!leap) no=no%12+1;
+    out.push({m:no,leap,start:st[i],len:st[i+1]-st[i]}); }
+  return cache[Y]=out; }
+function lunarYear(Y){ const a=sui(Y), b=sui(Y+1), i=a.findIndex(x=>x.m===1&&!x.leap), j=b.findIndex(x=>x.m===1&&!x.leap);
+  return a.slice(i).concat(b.slice(0,j)); }
+function lunarToSolar(y,m,d,leap){ const x=lunarYear(y).find(x=>x.m===m&&x.leap===!!leap);
+  if(!x) throw Error(`음력 ${y}년에는 ${leap?'윤':''}${m}월이 없습니다.`);
+  if(d<1||d>x.len) throw Error(`음력 ${y}년 ${leap?'윤':''}${m}월은 ${x.len}일까지 있습니다.`);
+  return fromJdn(x.start+d-1); }
+function solarToLunar(y,m,d){ const n=jdn(y,m,d);
+  for(const Y of [y,y-1]) for(const x of lunarYear(Y)) if(n>=x.start&&n<x.start+x.len) return{y:Y,m:x.m,d:n-x.start+1,leap:x.leap}; }
+
+/* ---------- 사주 ---------- */
+const god=(me,s)=>mod(stemEl(s)-stemEl(me),5)*2+((me^s)&1);
+const gz=i=>({s:i%10,b:i%12});
+const mainStem=b=>HIDDEN[b][HIDDEN[b].length-1][0];
+const yearPillar=y=>gz(mod(y-4,60));
+
+/* ---------- 글자끼리의 관계 ----------
+   기둥 배열(연월일시, 운을 덧붙이면 4번 자리)에서 천간합·육합·삼합·반합·충·형을 찾는다.
+   반합은 왕지(子午卯酉)가 낀 것만, 寅申·丑未는 세 글자가 다 모인 삼형이 아니면 충으로만 본다. */
+function links(ps){
+  const out=[], at=ps.map((p,i)=>i).filter(i=>ps[i]), B=i=>ps[i].b, pairs=[];
+  at.forEach((i,k)=>at.slice(k+1).forEach(j=>pairs.push([i,j])));
+  const add=(type,pos,x={})=>out.push({type,pos,...x}), who=set=>at.filter(i=>set.includes(B(i))), full=set=>set.every(b=>at.some(i=>B(i)===b));
+  for(const [i,j] of pairs){ const a=ps[i].s,b=ps[j].s; if(Math.abs(a-b)===5) add('천간합',[i,j],{stem:true,el:(Math.min(a,b)+2)%5}); }
+  const tri=[[8,0,4],[5,9,1],[2,6,10],[11,3,7]], triEl=[4,3,1,0];
+  tri.forEach((t,k)=>{ if(full(t)) add('삼합',who(t),{el:triEl[k]});
+    else for(const [i,j] of pairs) if(B(i)!==B(j)&&t.includes(B(i))&&t.includes(B(j))&&[B(i),B(j)].includes(t[1])) add('반합',[i,j],{el:triEl[k]}); });
+  const tx=[[2,5,8],[1,10,7]].map(t=>{ const f=full(t); if(f) add('삼형',who(t)); return [t,f]; });
+  for(const [i,j] of pairs){ const a=B(i),b=B(j);
+    if((a+b)%12===1) add('육합',[i,j]);
+    if((a+6)%12===b) add('충',[i,j]);
+    if((a===0&&b===3)||(a===3&&b===0)) add('형',[i,j]);
+    if(a===b&&[4,6,9,11].includes(a)) add('자형',[i,j]);
+    for(const [t,f] of tx) if(!f&&a!==b&&t.includes(a)&&t.includes(b)&&(a+6)%12!==b) add('형',[i,j]); }
+  return out; }
+
+/* o: {y,m,d, h,mi | h:null, lunar, leap, male, lon(경도|null), yaja} */
+function build(o){
+  const {y,m,d}=o.lunar?lunarToSolar(o.y,o.m,o.d,o.leap):o;
+  const chk=fromJdn(jdn(y,m,d)); if(chk.m!==m||chk.d!==d) throw Error('달력에 없는 날짜입니다. 월과 일을 확인해 주세요.');
+  const known=o.h!=null, ut=toUTC(y,m,d,known?o.h:12,known?o.mi:0), jd=ms2jd(ut), off=offset(ut);
+  // 지역 평균태양시. 보정하지 않으면 서머타임만 되돌린 표준시
+  const dst=(off===570||off===600)?60:0, solarMin=o.lon!=null?o.lon*4:off-dst;
+  const t=new Date(known?ut+Math.round(solarMin)*6e4:Date.UTC(y,m-1,d,12));
+  const hh=t.getUTCHours(), mm=t.getUTCMinutes();
+  // 연·월: 절기 시각 기준
+  const lon=sunLon(jd), mi=Math.floor(mod(lon-315,360)/30);
+  const sy=(m<=2&&mi>=10)?y-1:y, yp=yearPillar(sy);
+  const mp={s:(yp.s%5*2+2+mi)%10,b:(mi+2)%12};
+  // 일: 자시(23시)부터 다음 날. 야자시를 쓰면 자정부터
+  let n=jdn(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());
+  const late=known&&hh===23; if(late&&!o.yaja) n++;
+  const dp=gz(mod(n+49,60));
+  let hp=null; if(known){ const b=Math.floor((hh+1)/2)%12, ds=(late&&o.yaja)?dp.s+1:dp.s; hp={s:(ds%5*2+b)%10,b}; }
+  const pillars=[yp,mp,dp,hp], me=dp.s;
+  // 오행 세력: 월지 비중을 가장 크게, 지지는 지장간 날수로 나눔
+  const WS=[.8,1,1,1], WB=[.8,2.5,1.3,1], pow=[0,0,0,0,0], count=[0,0,0,0,0], grp=[0,0,0,0,0], gp=Array(10).fill(0);
+  pillars.forEach((p,i)=>{ if(!p) return; count[stemEl(p.s)]++; count[branchEl[p.b]]++;
+    const add=(s,w,self)=>{ pow[stemEl(s)]+=w; if(!self){ grp[god(me,s)>>1]+=w; gp[god(me,s)]+=w; } };
+    add(p.s,WS[i],i===2); for(const [s,k] of HIDDEN[p.b]) add(s,WB[i]*k/30); });
+  const pct=a=>{const t=a.reduce((x,y)=>x+y);return a.map(x=>x/t*100);};
+  const power=pct(pow), groups=pct(grp), gods=pct(gp), support=groups[0]+groups[4];
+  const strength=support>=48?'strong':support<36?'weak':'even';
+  // 도움 되는 오행: 조후(계절) 먼저, 다음 억부(강약)
+  let help,why; const e=stemEl(me), least=a=>a.reduce((x,y)=>groups[y]<groups[x]?y:x);
+  if([11,0,1].includes(mp.b)&&power[1]<15){help=1;why='cold';}
+  else if([5,6,7].includes(mp.b)&&power[4]<15){help=4;why='hot';}
+  else { const g=strength==='strong'?least([1,2,3]):strength==='weak'?least([4,0]):least([0,1,2,3,4]); help=(e+g)%5; why=strength; }
+  // 대운
+  const fwd=(yp.s%2===0)===!!o.male, seg=315+30*mi, est=mod(lon-seg,360)*365.2422/360;
+  const prev=sunAt(mod(seg,360),jd-est), next=sunAt(mod(seg+30,360),jd-est+30.44);
+  const startAge=(fwd?next-jd:jd-prev)/3, m60=[...Array(60).keys()].find(i=>i%10===mp.s&&i%12===mp.b);
+  const birthYear=y+(jdn(y,m,d)-jdn(y,1,1))/365.25;
+  const luck=[...Array(9)].map((_,i)=>({...gz(mod(m60+(fwd?i+1:-i-1),60)),from:Math.floor(birthYear+startAge+i*10),age:Math.floor(startAge+i*10)}));
+  // 경계에 걸리는 입력은 알려 준다
+  const notes=[], minute=hh*60+mm, toEdge=mod(minute-60,120), near=Math.min(toEdge,120-toEdge);
+  if(known&&near<=10) notes.push(`태어난 시각이 두 시(時)의 경계에서 ${near}분 거리입니다. 시각이 조금만 달라도 시주${hh>=22&&!o.yaja?'와 일주':''}가 바뀔 수 있으니 앞뒤 시간으로도 확인해 보세요.`);
+  for(const [x,i] of [[prev,mi],[next,(mi+1)%12]]){ const dist=Math.abs(x-jd)*24;
+    if(dist<(known?2:24)){ const k=new Date(jd2ms(x)); k.setTime(k.getTime()+offset(k.getTime())*6e4);
+      if(known||k.getUTCDate()===d) notes.push(`태어난 날에 절기 ${TERMS[i]}(${k.getUTCHours()}시 ${k.getUTCMinutes()}분쯤)이 들어 있어, 그 앞뒤로 월주${i===0?'와 연주(띠)':''}가 달라집니다.`); } }
+  if(known&&dst) notes.push('서머타임이 시행되던 때라 시계보다 1시간 이른 시각으로 계산했습니다.');
+  if(known&&late) notes.push(o.yaja?'밤 11시 이후 출생이며, 자정에 날이 바뀌는 것(야자시)으로 계산했습니다.':'밤 11시 이후 출생이라 다음 날의 일주로 계산했습니다. 야자시를 쓰는 유파에서는 일주가 달라집니다.');
+  if(!known) notes.push('태어난 시간을 몰라 시주를 뺀 여섯 글자로만 풀이했습니다.');
+  return {solar:{y,m,d},lunar:solarToLunar(y,m,d),pillars,me,count,power,groups,gods,support,strength,help,why,luck,fwd,notes,known,
+    clock:known?`${hh}시 ${String(mm).padStart(2,'0')}분`:null};
+}
+return {build,links,god,gz,mainStem,yearPillar,stemEl,branchEl,HIDDEN,GODS,STEMS,BRANCHES,STEM_KO,BRANCH_KO,ELEMENTS,TERMS,
+  sunAt,sunLon,lunarToSolar,solarToLunar,lunarYear,jdn,fromJdn,jd2ms,ms2jd,offset};
+})();
+</script>
 
 <script type="module">
 /* ---------- 기본 자료 ---------- */
@@ -598,7 +764,7 @@ const ROOMS=[
  {id:'basic',n:'1',t:'기초이론학습실',d:'음양·오행부터 대운까지 13단원',c:'var(--c1)'},
  {id:'quiz',n:'2',t:'문제풀이 및 복습실',d:'객관식 문제, 빠른 암기, 틀린 문제 복습',c:'var(--hwa)'},
  {id:'practice',n:'3',t:'사주분석실습실',d:'십신 찾기와 내 사주 세우기',c:'var(--mok)'},
- {id:'gojeon',n:'4',t:'명리학 고전자료실',d:'자평진전·적천수·궁통보감·삼명통회',c:'var(--to)'},
+ {id:'gojeon',n:'4',t:'명리학 고전자료실',d:'고전 자료와 나의 성격과 이해 (명리·MBTI·빅파이브·VIA)',c:'var(--to)'},
  {id:'nangsong',n:'5',t:'낭송&한자',d:'명리 한자·사자성어, 중국 명시 41편, 고전 낭송',c:'var(--su)'},
  {id:'note',n:'6',t:'나만의 명리학',d:'공부 기록·어려운 개념·나의 해석·고전 핵심',c:'var(--geum)'},
  {id:'helper',n:'?',t:'학습도우미',d:'모르는 것을 물어보세요. 어느 방에서든 오른쪽 아래 단추로도 부를 수 있습니다.',c:'var(--c1)',wide:1}
@@ -1566,6 +1732,126 @@ $('#askForm').onsubmit=e=>{e.preventDefault();ask($('#askIn').value)};
 $('#askIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask($('#askIn').value)}};
 msgs.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeHelp()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp()});
+
+/* ---------- 나의 성격과 이해: 명리 + 빅파이브 + MBTI + VIA ---------- */
+st.self=Object.assign({birth:null,b5:null,mbti:'',via:[],refl:''},st.self||{});
+const GRP=[['비겁','스스로 서는 힘','주체성, 자기 확신, 동료와 경쟁'],['식상','표현하고 만드는 힘','말·글·재주로 꺼내 보이기, 창의'],['재성','현실을 일구는 힘','실속, 결과, 관리와 살림'],['관성','책임지고 지키는 힘','규칙, 책임, 조직과 명예'],['인성','배우고 깨닫는 힘','배움, 사색, 받아들임과 돌봄']];
+const OSANG=['인(仁): 어질게 감싸고 키움','예(禮): 밝게 드러내고 나눔','신(信): 믿음직하게 품고 중재함','의(義): 옳고 그름을 가려 결단함','지(智): 깊이 생각하고 헤아림'];
+// 빅파이브: Mini-IPIP 20문항(Donnellan 외 2006, 국제성격문항은행 IPIP, 공공 영역). 우리말은 이 학습방에서 옮김. [특성, 역채점 여부, 문항]
+const B5T=[['E','외향성','사람과 활동에서 힘을 얻는 정도'],['A','우호성','남을 배려하고 공감하는 정도'],['C','성실성','계획하고 꼼꼼히 해내는 정도'],['N','신경성','걱정·기분 변화가 잦은 정도 (낮을수록 정서가 안정됨)'],['O','개방성','상상과 생각, 새로운 것에 열린 정도']];
+const B5Q=[['E',0,'모임에서 분위기를 띄우는 편이다'],['A',0,'다른 사람의 기분에 마음이 쓰인다'],['C',0,'해야 할 일은 바로 처리한다'],['N',0,'기분이 자주 오르락내리락한다'],['O',0,'상상력이 풍부하다'],
+['E',1,'말을 많이 하지 않는다'],['A',1,'남의 문제에는 별 관심이 없다'],['C',1,'물건을 제자리에 두는 것을 자주 잊는다'],['N',1,'대체로 마음이 느긋하다'],['O',1,'추상적인 생각에는 관심이 없다'],
+['E',0,'모임에서 여러 사람과 두루 이야기한다'],['A',0,'다른 사람의 감정이 내게도 느껴진다'],['C',0,'정리정돈된 것을 좋아한다'],['N',0,'쉽게 속상해한다'],['O',1,'추상적인 생각을 이해하기 어렵다'],
+['E',1,'눈에 띄지 않게 뒤에 있는 편이다'],['A',1,'남에게 그다지 관심이 없다'],['C',1,'일을 엉망으로 만들곤 한다'],['N',1,'우울한 기분은 거의 들지 않는다'],['O',1,'상상력이 좋은 편이 아니다']];
+const LIK=['전혀 아니다','아닌 편','보통','그런 편','매우 그렇다'];
+// MBTI: 공식 검사가 아니라, 다른 곳에서 받은 결과를 넣거나 네 축을 스스로 골라 보는 방식
+const MAX=[['E','I','에너지 방향','E 외향: 사람과 활동 속에서 힘이 남','I 내향: 혼자 생각하는 시간에서 힘이 남'],['S','N','정보를 받아들이는 법','S 감각: 지금 보이는 사실과 경험을 믿음','N 직관: 숨은 뜻과 가능성을 먼저 봄'],['T','F','판단하는 법','T 사고: 원칙과 논리로 따짐','F 감정: 사람과 관계, 가치를 먼저 헤아림'],['J','P','생활 방식','J 판단: 계획을 세우고 마무리를 지음','P 인식: 열어 두고 상황에 맞춰 움직임']];
+// VIA 24가지 성격강점과 6덕목 (설명은 이 학습방에서 쓴 것)
+const VIA=[['지혜',[['창의성','새롭고 쓸모 있는 방법을 떠올림'],['호기심','궁금한 것을 찾아 탐구함'],['판단력','여러 면을 따져 열린 마음으로 생각함'],['학구열','새로 배우는 것 자체를 즐김'],['통찰','큰 그림을 보고 지혜롭게 조언함']]],
+['용기',[['용감함','두려워도 옳은 일을 함'],['끈기','시작한 일을 끝까지 해냄'],['정직','진실하게 말하고 꾸밈없이 삶'],['활력','열정과 생기로 하루를 삶']]],
+['인애',[['사랑','가까운 사람과 깊은 정을 나눔'],['친절','남을 돕고 베풂'],['사회지능','나와 남의 마음과 분위기를 잘 읽음']]],
+['정의',[['협동','팀의 한 사람으로 제 몫을 함'],['공정성','모두를 고르게 대함'],['리더십','사람들을 모으고 이끌어 일을 이룸']]],
+['절제',[['용서','잘못한 사람에게 다시 기회를 줌'],['겸손','자신을 내세우지 않음'],['신중함','말과 행동을 조심하고 미리 살핌'],['자기조절','감정과 욕구를 다스림']]],
+['초월',[['감상력','아름다움과 뛰어남을 알아보고 감동함'],['감사','받은 것을 알고 고마워함'],['희망','좋은 미래를 믿고 준비함'],['유머','웃음으로 분위기를 밝힘'],['영성','삶의 의미와 더 큰 뜻을 생각함']]]];
+const VIA_EL={창의성:1,호기심:1,판단력:3,학구열:4,통찰:4,용감함:3,끈기:2,정직:3,활력:1,사랑:0,친절:0,사회지능:2,협동:2,공정성:3,리더십:1,용서:0,겸손:2,신중함:3,자기조절:3,감상력:1,감사:0,희망:0,유머:1,영성:4};
+let spTab='myeong';
+const SPT=[['myeong','명리로 본 나','타고난 기운'],['b5','빅파이브','20문항 검사'],['mbti','MBTI','성향 유형'],['via','VIA 강점','대표 강점 5'],['map','종합 지도','함께 비춰 보기']];
+const mbOK=m=>/^[EI][SN][TF][JP]$/.test(m||'');
+const sBirths=()=>{try{return JSON.parse(localStorage.getItem('saju-births')||'[]')}catch(e){return[]}};
+function chart(){const b=st.self.birth;if(!b||typeof Saju==='undefined')return null;
+  try{return Saju.build({y:b.y,m:b.m,d:b.d,h:b.unk?null:b.h,mi:b.mi||0,lunar:!!b.lunar,leap:!!b.leap,male:!!b.male,lon:b.lon===''?null:(b.lon==null?127:+b.lon),yaja:!!b.yaja})}catch(e){return null}}
+function b5Score(){const a=st.self.b5;if(!a||a.ans.some(x=>x==null))return null;const s={};
+  for(const [t] of B5T)s[t]=0; B5Q.forEach(([t,r],i)=>{s[t]+=r?6-a.ans[i]:a.ans[i]});
+  for(const t in s)s[t]=Math.round((s[t]-4)/16*100); return s}
+const lvl=p=>p>=65?'높음':p<=35?'낮음':'보통';
+const bar=(p,c)=>`<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(2,p)}%;background:${c}"></div></div>`;
+function renderSelf(){
+  $('#spTabs').innerHTML=SPT.map(([id,t,s])=>`<button class="ntab" data-sp="${id}" aria-pressed="${id===spTab}">${t}<small>${s}</small></button>`).join('');
+  const body=$('#spBody'), r=chart();
+  if(spTab==='myeong'){
+    const list=sBirths();
+    body.innerHTML=`<div class="card"><b>내 생년월일 고르기</b><p class="note" style="margin:4px 0 8px">나의 사주 풀이에서 저장한 생년월일 가운데 고릅니다.</p>
+    ${list.length?`<select id="spPick" style="width:100%"><option value="">고르세요</option>${list.map(b=>`<option value="${escB(b.id)}" ${st.self.birth&&st.self.birth.id===b.id?'selected':''}>${escB(b.nm||'이름 없음')} · ${b.y}.${b.m}.${b.d} ${b.ilju?'· '+escB(b.ilju)+' 일주':''}</option>`).join('')}</select>`
+    :`<p style="margin:0">저장한 생년월일이 없습니다. 먼저 <a href="https://a01024982376-cyber.github.io/saju/pulyi/">나의 사주 풀이</a>에서 생년월일을 넣고 <b>이 생년월일 저장하기</b>를 눌러 주세요.</p>`}</div>
+    ${r?`<div class="card"><b>일간: ${S[r.me]}${SH[r.me]} (${sYang(r.me)?'양':'음'}${EN[sEl(r.me)]})</b><p style="margin:4px 0">${['큰 나무','풀과 덩굴','태양','촛불','큰 산','논밭','바위·무쇠','보석·칼날','바다·큰 강','이슬·빗물'][r.me]}처럼 타고났습니다. 오상(五常)으로는 <b>${OSANG[sEl(r.me)]}</b>의 결입니다.</p>
+    <p class="note" style="margin:0">강약: ${r.strength==='strong'?'기운이 강한 편 (신강)':r.strength==='weak'?'기운이 섬세한 편 (신약)':'균형 잡힌 편 (중화)'} · 도움 되는 기운: ${EN[r.help]}</p></div>
+    <h3>오행의 세력</h3>${r.power.map((p,i)=>`<div style="display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;margin:6px 0"><span class="e-${EK[i]}">${EN[i]}</span>${bar(p,`var(--${EK[i]})`)}<span class="note">${Math.round(p)}%</span></div>`).join('')}
+    <h3>십성 묶음 (나를 뺀 나머지 기운의 비중)</h3>${r.groups.map((p,i)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><b>${GRP[i][0]} · ${GRP[i][1]}</b><span class="note">${Math.round(p)}%</span></div>${bar(p,'var(--c1)')}<span class="note">${GRP[i][2]}</span></div>`).join('')}`:''}`;
+  }
+  if(spTab==='b5'){
+    const a=st.self.b5||{ans:Array(20).fill(null)}, sc=b5Score();
+    body.innerHTML=`<p class="note">평소의 나를 떠올리며 20문장에 답하세요. 바라는 모습이 아니라 실제 모습으로 고르는 것이 좋습니다. (Mini-IPIP 20문항, 국제성격문항은행 IPIP의 공개 문항을 우리말로 옮김)</p>
+    ${sc?`<div class="card"><b>나의 빅파이브 (${escB(a.date||'')})</b>${B5T.map(([t,n,d])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><b>${n}</b><span class="note">${sc[t]} · ${lvl(sc[t])}</span></div>${bar(sc[t],'var(--hwa)')}<span class="note">${d}</span></div>`).join('')}</div>`:''}
+    ${B5Q.map(([t,r,q],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="chips" style="margin:0">${LIK.map((l,v)=>`<button class="chip" data-b5="${i}" data-v="${v+1}" aria-pressed="${a.ans[i]===v+1}">${l}</button>`).join('')}</div></div>`).join('')}
+    <p class="note">${a.ans.filter(x=>x!=null).length} / 20 답함${sc?'':' · 모두 답하면 결과가 위에 나옵니다'}</p>`;
+  }
+  if(spTab==='mbti'){
+    const m=st.self.mbti||'';
+    body.innerHTML=`<p class="note">MBTI®는 The Myers-Briggs Company의 상표이며, 이곳은 공식 검사가 아닙니다. 다른 곳에서 받은 결과가 있으면 그대로 고르고, 없으면 네 축마다 나에게 더 가까운 쪽을 골라 보세요.</p>
+    ${MAX.map(([a,b,n,da,db],k)=>`<div class="q"><p>${n}</p><div class="opts">${[[a,da],[b,db]].map(([c,d])=>`<button class="opt" data-mx="${k}" data-c="${c}" style="${m[k]===c?'background:var(--ink);color:var(--bg);border-color:var(--ink)':''}">${d}</button>`).join('')}</div></div>`).join('')}
+    ${mbOK(m)?`<div class="card"><b style="font-size:28px;letter-spacing:.1em">${m}</b><p style="margin:4px 0">${MAX.map(([a,b,n,da,db],k)=>m[k]===a?da:db).map(x=>x.slice(x.indexOf(':')+2)).join(' · ')}</p><button class="chip" id="mbClear">다시 고르기</button></div>`:''}`;
+  }
+  if(spTab==='via'){
+    const v=st.self.via;
+    body.innerHTML=`<p class="note">24가지 성격강점 가운데 "이게 바로 나다" 싶은 것을 <b>5개</b> 고르세요. 정확한 순위를 알고 싶으면 VIA 연구소의 무료 검사(viacharacter.org, 한국어 가능)를 받은 뒤 상위 5개를 고르면 됩니다.</p>
+    <div class="card"><b>나의 대표 강점 (${v.length}/5)</b><p style="margin:4px 0">${v.length?v.map((x,i)=>`${i+1}. ${x}`).join(' · '):'아직 고르지 않았습니다.'}</p></div>
+    ${VIA.map(([g,items])=>`<h3>${g}</h3><div class="list">${items.map(([n,d])=>`<button class="item${v.includes(n)?' done':''}" data-via="${n}"><span class="no">${v.includes(n)?v.indexOf(n)+1:''}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>`).join('')}`;
+  }
+  if(spTab==='map')body.innerHTML=mapHTML(r);
+}
+function mapHTML(r){
+  const sc=b5Score(), m=st.self.mbti, v=st.self.via, out=[];
+  const have=`<div class="stat"><div><b>${r?S[r.me]+EN[sEl(r.me)]:'-'}</b><span>명리 일간</span></div><div><b>${mbOK(m)?m:'-'}</b><span>MBTI</span></div><div><b>${sc?'✓':'-'}</b><span>빅파이브</span></div></div>`;
+  if(r&&sc){
+    const g=r.groups, hi=i=>g[i]>=26, lo=i=>g[i]<=12;
+    const cmp=(name,mHi,mLo,t,why)=>{const p=sc[t],bh=p>=60,bl=p<=40;
+      if(mHi&&bh)out.push(['같은 말',`명리의 <b>${name}</b>이(가) 두드러지고, 빅파이브 <b>${B5T.find(x=>x[0]===t)[1]}</b>도 높습니다. ${why}`]);
+      else if(mHi&&bl)out.push(['다른 말',`명리에서는 <b>${name}</b>이(가) 두드러지는데 빅파이브 <b>${B5T.find(x=>x[0]===t)[1]}</b>은(는) 낮게 나왔습니다. 타고난 기운을 아직 덜 쓰고 있는지, 다른 방식으로 쓰고 있는지 생각해 보세요.`]);
+      else if(mLo&&bh)out.push(['다른 말',`명리에서는 <b>${name}</b>이(가) 적은데 빅파이브 <b>${B5T.find(x=>x[0]===t)[1]}</b>은(는) 높습니다. 타고난 것보다 살면서 길러 온 힘일 수 있습니다. 어떻게 익혔는지 떠올려 보세요.`]);};
+    cmp('식상(표현)',hi(1),lo(1),'E','밖으로 꺼내 보이는 힘을 두 도구가 함께 짚습니다.');
+    cmp('관성(책임)',hi(3),lo(3),'C','책임지고 해내는 힘을 두 도구가 함께 짚습니다.');
+    cmp('인성(배움)',hi(4),lo(4),'O','배우고 생각하는 힘을 두 도구가 함께 짚습니다.');
+    cmp('재성(실속)',hi(2),lo(2),'C','현실을 챙기고 관리하는 힘을 두 도구가 함께 짚습니다.');
+    if(r.strength==='weak'&&sc.N>=60)out.push(['같은 말','명리의 <b>신약</b>(주변을 세심하게 받아들임)과 빅파이브 <b>신경성</b>이 함께 높게 나옵니다. 섬세함은 장점이지만 쉬는 시간과 나를 받쳐 줄 사람을 챙기세요.']);
+    if(r.strength==='strong'&&sc.N<=40)out.push(['같은 말','명리의 <b>신강</b>과 빅파이브의 <b>낮은 신경성</b>(정서 안정)이 함께 나옵니다. 흔들림이 적은 힘을 남을 돕는 데 써 보세요.']);
+  }
+  if(r&&mbOK(m)){
+    const g=r.groups, outE=g[1]+g[2], inI=g[4]+g[0];
+    if(m[0]==='E'&&outE>inI+10)out.push(['같은 말','MBTI <b>E</b>와 명리의 <b>식상·재성</b>(밖으로 쓰는 기운) 우세가 함께 나옵니다.']);
+    if(m[0]==='I'&&inI>outE+10)out.push(['같은 말','MBTI <b>I</b>와 명리의 <b>인성·비겁</b>(안으로 모으는 기운) 우세가 함께 나옵니다.']);
+    if(m[0]==='E'&&inI>outE+10)out.push(['다른 말','MBTI는 <b>E</b>인데 명리는 <b>인성·비겁</b>(안으로 모으는 기운)이 더 큽니다. 겉으로는 활발해도 혼자 충전하는 시간이 꼭 필요한 사람일 수 있습니다.']);
+    if(m[0]==='I'&&outE>inI+10)out.push(['다른 말','MBTI는 <b>I</b>인데 명리는 <b>식상·재성</b>(밖으로 쓰는 기운)이 더 큽니다. 조용해 보여도 결과물과 표현으로 세상에 드러나는 힘이 있습니다.']);
+    if(m[3]==='J'&&g[3]>=26)out.push(['같은 말','MBTI <b>J</b>(계획·마무리)와 명리의 <b>관성</b>(규칙·책임)이 함께 두드러집니다.']);
+    if(m[1]==='N'&&g[4]>=26)out.push(['같은 말','MBTI <b>N</b>(숨은 뜻과 가능성)과 명리의 <b>인성</b>(사색과 깨달음)이 함께 두드러집니다.']);
+  }
+  if(r&&v.length){
+    const e=sEl(r.me), match=v.filter(x=>VIA_EL[x]===e), help=v.filter(x=>VIA_EL[x]===r.help);
+    if(match.length)out.push(['같은 말',`대표 강점 <b>${match.join(', ')}</b>은(는) 일간 ${EN[e]}의 오상 <b>${OSANG[e].split(':')[0]}</b>과 결이 같습니다. 타고난 바탕을 강점으로 잘 쓰고 있습니다.`]);
+    if(help.length)out.push(['도움',`대표 강점 <b>${help.join(', ')}</b>은(는) 명리에서 도움 되는 기운 <b>${EN[r.help]}</b>의 결(${OSANG[r.help].split(':')[0]})과 닿아 있습니다. 이 강점을 쓰는 활동이 균형을 잡아 줄 수 있습니다.`]);
+    if(!match.length&&!help.length)out.push(['생각거리',`대표 강점이 일간 ${EN[e]}의 결(${OSANG[e].split(':')[0]})과는 다른 쪽에 있습니다. 타고난 결과 다른 방향의 강점을 어떻게 길러 왔는지 돌아보세요.`]);
+  }
+  const need=[!r&&'명리로 본 나(생년월일 고르기)',!sc&&'빅파이브 20문항',!mbOK(m)&&'MBTI',v.length<5&&'VIA 대표 강점 5개'].filter(Boolean);
+  return `${have}${need.length?`<p class="note">아직 비어 있는 것: ${need.join(', ')}. 채울수록 비춰 볼 거리가 많아집니다.</p>`:''}
+  <div class="card"><b>함께 비춰 보기</b>${out.length?out.map(([k,t])=>`<div class="entry"><div class="meta"><span class="tagb">${k}</span></div><p style="margin-top:4px">${t}</p></div>`).join(''):'<p class="note" style="margin:6px 0 0">두 가지 이상 채우면 같은 말과 다른 말이 여기에 나타납니다.</p>'}</div>
+  <div class="card"><b>명리와 심리, 비슷한 결 한눈에 보기</b><div class="tw"><table><tr><th>명리</th><th>빅파이브</th><th>VIA 덕목</th></tr><tr><td>식상 (표현)</td><td>외향성·개방성</td><td>창의성·유머·활력</td></tr><tr><td>관성 (책임)</td><td>성실성</td><td>공정성·자기조절·리더십</td></tr><tr><td>인성 (배움)</td><td>개방성</td><td>학구열·통찰·영성</td></tr><tr><td>재성 (실속)</td><td>성실성</td><td>신중함·협동</td></tr><tr><td>비겁 (주체)</td><td>외향성의 자기주장</td><td>용감함·끈기</td></tr></table></div>
+  <p class="note" style="margin:6px 0 0">이 연결은 학습과 성찰을 위한 비유입니다. 명리와 심리검사가 같다는 것이 연구로 밝혀진 것은 아닙니다. 서로 다르게 나오는 곳이 오히려 나를 더 깊이 볼 수 있는 자리입니다.</p></div>
+  <h3>나에게 묻기</h3><p class="note">위 결과를 보며 떠오르는 것을 적어 보세요.<br>· 같은 말을 하는 부분에서, 나는 그 힘을 어디에 쓰고 있나요?<br>· 다른 말을 하는 부분에서, 나는 언제 어느 쪽 모습이 되나요?<br>· 앞으로 더 키우고 싶은 강점 하나는 무엇인가요?</p>
+  <textarea id="spRefl" placeholder="나의 생각">${escB(st.self.refl||'')}</textarea>
+  <div class="btns"><button class="btn pri" id="spToNote">나만의 해석 노트로 보내기</button></div>`;
+}
+$('#gjTabs').onclick=e=>{const b=e.target.closest('[data-gj]');if(!b)return;$('#gjTabs').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#gjBooks').hidden=b.dataset.gj!=='books';$('#gjSelf').hidden=b.dataset.gj!=='self';if(b.dataset.gj==='self')renderSelf()};
+$('#spTabs').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;spTab=b.dataset.sp;renderSelf()};
+$('#spBody').addEventListener('change',e=>{if(e.target.id==='spPick'){const b=sBirths().find(x=>x.id===e.target.value);st.self.birth=b||null;save();renderSelf()}});
+$('#spBody').addEventListener('input',e=>{if(e.target.id==='spRefl'){st.self.refl=e.target.value;save()}});
+$('#spBody').addEventListener('click',e=>{
+  const t=e.target;
+  const b5=t.closest('[data-b5]'); if(b5){const a=st.self.b5||{ans:Array(20).fill(null)};a.ans[+b5.dataset.b5]=+b5.dataset.v;if(a.ans.every(x=>x!=null))a.date=today();st.self.b5=a;save();
+    const y=scrollY;renderSelf();scrollTo(0,y);return}
+  const mx=t.closest('[data-mx]'); if(mx){const m=(st.self.mbti||'____').padEnd(4,'_').split('');m[+mx.dataset.mx]=mx.dataset.c;st.self.mbti=m.join('').includes('_')?m.join(''):m.join('');save();const y=scrollY;renderSelf();scrollTo(0,y);return}
+  if(t.id==='mbClear'){st.self.mbti='';save();renderSelf();return}
+  const vi=t.closest('[data-via]'); if(vi){const v=st.self.via,n=vi.dataset.via;if(v.includes(n))v.splice(v.indexOf(n),1);else if(v.length<5)v.push(n);else{alert('대표 강점은 5개까지 고를 수 있습니다. 하나를 먼저 빼 주세요.');return}save();const y=scrollY;renderSelf();scrollTo(0,y);return}
+  if(t.id==='spToNote'){const r=chart(),sc=b5Score();addNote('interp',{title:'나의 성격과 이해 (명리 + 심리)',body:[r?`명리: 일간 ${S[r.me]}${EN[sEl(r.me)]}, ${GRP.map((g,i)=>g[0]+' '+Math.round(r.groups[i])+'%').join(', ')}`:'',mbOK(st.self.mbti)?'MBTI: '+st.self.mbti:'',sc?'빅파이브: '+B5T.map(([k,n])=>n+' '+sc[k]).join(', '):'',st.self.via.length?'VIA 대표 강점: '+st.self.via.join(', '):'','',st.self.refl||''].filter((x,i)=>x||i===5).join('\n')});t.textContent='✓ 6번 방 나만의 해석 노트에 저장했습니다'}
+});
 
 route();
 </script>
